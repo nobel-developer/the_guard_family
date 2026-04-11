@@ -1,0 +1,41 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install:*)",
+      "Bash(node --check server.js)",
+      "Bash(node --check routes/contact.js)",
+      "Bash(node --check routes/volunteer.js)",
+      "Bash(node --check routes/newsletter.js)",
+      "Bash(node --check routes/donate.js)",
+      "Bash(npm run:*)",
+      "Bash(node -e \"import\\(''./src/i18n/translations.js''\\).then\\(m => console.log\\(''OK'', Object.keys\\(m\\)\\)\\).catch\\(e => console.error\\(''ERROR:'', e.message, e.stack\\)\\)\")",
+      "Bash(sed 's/^ *//')",
+      "Bash(\"C:/Users/HP1/Downloads/the_guard_family/src/i18n/translations.js\":*)",
+      "Bash(npx kill-port:*)",
+      "Bash(cmd //c \"taskkill /PID 31808 /F\")",
+      "Bash(node server.js)",
+      "Bash(curl -s http://localhost:3001/api/health)",
+      "Bash(curl -s \"http://localhost:3001/api/cms/content\")",
+      "Bash(netstat -ano)",
+      "Bash(curl -s http://localhost:3000)",
+      "Bash(node -e ':*)",
+      "Bash(cmd //c \"netstat -ano | findstr :3001\")",
+      "Bash(cmd:*)",
+      "Bash(node -e \"require\\('./server'\\)\")",
+      "Bash(node --check backend/routes/contact.js)",
+      "Bash(node --check backend/routes/volunteer.js)",
+      "Bash(node --check backend/routes/library.js)",
+      "Bash(node --check backend/routes/joinUs.js)",
+      "Bash(grep -v \"//\")",
+      "Bash(node:*)",
+      "Bash(grep -n \"useCMS\\\\|cms?\\\\\\\\.\" /c/Users/HP1/Downloads/the_guard_family/src/components/Programs.jsx)",
+      "Bash(head -20 grep -n \"useCMS\\\\|cms?\\\\\\\\.\" /c/Users/HP1/Downloads/the_guard_family/src/pages/Projects.jsx)",
+      "Bash(head -20 grep -n \"useCMS\\\\|cms?\\\\\\\\.\" /c/Users/HP1/Downloads/the_guard_family/src/pages/Scholarships.jsx)",
+      "Bash(head -20 grep -n \"useCMS\\\\|cms?\\\\\\\\.\" /c/Users/HP1/Downloads/the_guard_family/src/pages/Gallery.jsx)",
+      "Bash(head -20 grep -n \"useCMS\\\\|cms?\\\\\\\\.\" /c/Users/HP1/Downloads/the_guard_family/src/pages/Library.jsx)",
+      "Bash(head -20 grep -n \"useCMS\\\\|cms?\\\\\\\\.\" /c/Users/HP1/Downloads/the_guard_family/src/pages/Opportunities.jsx)",
+      "Bash(head -20 grep -n \"useCMS\\\\|cms?\\\\\\\\.\" /c/Users/HP1/Downloads/the_guard_family/src/pages/SuggestPage.jsx)",
+      "Bash(head -20 grep -n \"useCMS\\\\|cms?\\\\\\\\.\" /c/Users/HP1/Downloads/the_guard_family/src/pages/Newsletter.jsx)"
+    ]
+  }
+}

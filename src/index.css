@@ -1,0 +1,264 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom z-index utilities */
+.z-9999 {
+  z-index: 9999;
+}
+
+/* Root Variables */
+:root {
+  --bg: #FAFAF8;
+  --primary: #1A3C2E;
+  --accent: #C9974A;
+  --text: #1A1A1A;
+  --muted: #6B7280;
+  --bg2: #F0EBE1;
+  --bg3: #E8DFD0;
+  --ink: #1A1A1A;
+  --ink2: #1B4332;
+  --ink3: #4a6b5a;
+  --sea-green: #1A3C2E;
+  --sea-green-lt: #23513e;
+  --gold: #C9974A;
+  --orchid: #cc60c8;
+  --orchid-dk: #a040a0;
+  --orchid-lt: #e8a0e4;
+  --thistle: #D9CEBC;
+  --thistle-lt: #F0EBE1;
+  --transition: 0.25s ease;
+}
+
+/* Global Styles */
+body {
+  font-family: 'Inter', sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  scroll-behavior: smooth;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Libre Baskerville', serif;
+  color: var(--text);
+}
+
+.bg-primary { background-color: var(--primary) !important; }
+.text-primary { color: var(--primary) !important; }
+.bg-accent { background-color: var(--accent) !important; }
+.text-muted { color: var(--muted) !important; }
+.text-text { color: var(--text) !important; }
+.border-primary { border-color: var(--primary) !important; }
+
+
+/* Override Tailwind bg-white on page sections to use warm white */
+section.bg-white,
+div.bg-white {
+  background-color: var(--bg) !important;
+}
+
+/* ── Dynamic brand-color utility classes (CSS-variable-backed) ──────────────── *
+ * These override any static Tailwind colour so that when the CMS Colors & Fonts
+ * tab updates --sea-green / --orchid / --gold, every element updates instantly.
+ * ─────────────────────────────────────────────────────────────────────────────*/
+.bg-sea-green     { background-color: var(--sea-green) !important; }
+.text-sea-green   { color:            var(--sea-green) !important; }
+.border-sea-green { border-color:     var(--sea-green) !important; }
+.fill-sea-green   { fill:             var(--sea-green) !important; }
+.ring-sea-green   { --tw-ring-color:  var(--sea-green); }
+.bg-sea-green-lt  { background-color: var(--sea-green-lt) !important; }
+.hover\:bg-sea-green-lt:hover { background-color: var(--sea-green-lt) !important; }
+.hover\:text-sea-green:hover  { color:            var(--sea-green) !important; }
+.hover\:border-sea-green:hover{ border-color:     var(--sea-green) !important; }
+
+.bg-orchid        { background-color: var(--orchid) !important; }
+.text-orchid      { color:            var(--orchid) !important; }
+.text-orchid-dk   { color:            var(--orchid-dk) !important; }
+.text-orchid-lt   { color:            var(--orchid-lt) !important; }
+.border-orchid-lt { border-color:     var(--orchid-lt) !important; }
+.hover\:border-orchid-lt:hover { border-color: var(--orchid-lt) !important; }
+
+.bg-gold          { background-color: var(--gold) !important; }
+.text-gold        { color:            var(--gold) !important; }
+
+/* Focus ring override for accessibility */
+.focus\:ring-sea-green:focus { --tw-ring-color: var(--sea-green); }
+.focus\:border-sea-green:focus { border-color: var(--sea-green) !important; }
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Cinzel Decorative', serif;
+}
+
+.header {
+  font-family: 'Libre Baskerville', serif;
+}
+
+.display {
+  font-family: 'Cormorant Upright', serif;
+  font-style: italic;
+}
+
+.mono {
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+/* Custom Components */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem;
+  border-radius: 0.75rem;
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1.2;
+  background: var(--primary);
+  color: white;
+  border: none;
+  text-decoration: none;
+  transition: background 0.25s ease, transform 0.25s ease;
+}
+
+.btn-primary:hover,
+.btn-primary:focus-visible {
+  background: #163827;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 16px rgba(24, 47, 38, 0.2);
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.72rem 1.2rem;
+  border-radius: 0.75rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+  line-height: 1.2;
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--muted);
+  transition: all 0.25s ease;
+}
+
+.btn-secondary:hover,
+.btn-secondary:focus-visible {
+  background: var(--bg);
+  border-color: var(--primary);
+  color: var(--primary);
+  transform: translateY(-1px);
+}
+
+.section-eye {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--sea-green);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.section-eye::before {
+  content: '';
+  width: 26px;
+  height: 1.5px;
+  background: var(--sea-green);
+}
+
+.section-title {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: clamp(1.55rem, 3.3vw, 2.7rem);
+  letter-spacing: 0.03em;
+  line-height: 1.12;
+  color: var(--ink);
+}
+
+/* Animations */
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.7s var(--transition), transform 0.7s var(--transition);
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Back to top button */
+.back-to-top {
+  position: fixed;
+  right: 1rem;
+  bottom: 1.1rem;
+  width: 46px;
+  height: 46px;
+  border-radius: 9999px;
+  background: var(--primary);
+  color: #fff;
+  border: 2px solid rgba(255,255,255,0.95);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.26);
+  cursor: pointer;
+  transition: transform 0.2s ease, opacity 0.25s ease;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 120;
+}
+
+.back-to-top.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.back-to-top:hover {
+  transform: scale(1.05);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg3);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--orchid);
+  border-radius: 3px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .section-eye {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .section-eye::before {
+    width: 1.5px;
+    height: 26px;
+  }
+}
