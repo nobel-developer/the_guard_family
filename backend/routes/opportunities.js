@@ -26,17 +26,21 @@ const requireSuperAdmin = async (req, res, next) => {
   }
 }
 
-// ── GET /api/opportunities — List all opportunities (public read) ──────────────
+// ── GET /api/opportunities — List opportunities ────────────────────────────────
+// ?active=true filters to is_active=true rows only (used by public Scholarships page)
 router.get('/', async (req, res) => {
   try {
-    const { data, error } = await supabase
+    let query = supabase
       .from('opportunities')
-      .select(`
-        *,
-        expired:boolean
-      `)
-      .order('deadline', { ascending: false })
+      .select('*')
+      .order('deadline', { ascending: true })
       .order('created_at', { ascending: false })
+
+    if (req.query.active === 'true') {
+      query = query.eq('is_active', true)
+    }
+
+    const { data, error } = await query
     if (error) throw error
     res.json({ data })
   } catch (err) {
@@ -48,17 +52,23 @@ router.get('/', async (req, res) => {
 // ── POST /api/opportunities — Create new opportunity ──────────────────────────
 router.post('/', requireSuperAdmin, async (req, res) => {
   try {
-    const { title, type, organization, deadline, description, apply_link } = req.body
+    const { title, type, organization, deadline, description, apply_link, eligibility, support_url, is_active } = req.body
     if (!title || !description) return res.status(400).json({ error: 'title and description required' })
-    
-    const expired = deadline ? new Date(deadline) < new Date() : false
-    
+
+    const row = {
+      title, type, organization, deadline, description,
+      apply_link: apply_link || null,
+      eligibility: eligibility || null,
+      support_url: support_url || null,
+      is_active: is_active !== false,
+    }
+
     const { data, error } = await supabase
       .from('opportunities')
-      .insert({ title, type, organization, deadline, description, apply_link, expired })
+      .insert(row)
       .select()
       .single()
-    
+
     if (error) throw error
     res.json({ data, message: 'Opportunity created' })
   } catch (err) {
@@ -71,10 +81,17 @@ router.post('/', requireSuperAdmin, async (req, res) => {
 router.patch('/:id', requireSuperAdmin, async (req, res) => {
   try {
     const { id } = req.params
-    const updates = { ...req.body }
-    if (updates.deadline) {
-      updates.expired = new Date(updates.deadline) < new Date()
-    }
+    const { title, type, organization, deadline, description, apply_link, eligibility, support_url, is_active } = req.body
+    const updates = {}
+    if (title       !== undefined) updates.title       = title
+    if (type        !== undefined) updates.type        = type
+    if (organization!== undefined) updates.organization= organization
+    if (deadline    !== undefined) updates.deadline    = deadline
+    if (description !== undefined) updates.description = description
+    if (apply_link  !== undefined) updates.apply_link  = apply_link || null
+    if (eligibility !== undefined) updates.eligibility = eligibility || null
+    if (support_url !== undefined) updates.support_url = support_url || null
+    if (is_active   !== undefined) updates.is_active   = is_active
     
     const { data, error } = await supabase
       .from('opportunities')

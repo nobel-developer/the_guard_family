@@ -561,7 +561,7 @@ function LibraryManager() {
 
 // ── Section: Opportunities Manager ───────────────────────────────────────────
 
-const EMPTY_OPP = { title: '', type: 'Scholarship', organization: '', deadline: '', description: '', apply_link: '' }
+const EMPTY_OPP = { title: '', type: 'Scholarship', organization: '', deadline: '', description: '', apply_link: '', eligibility: '', support_url: '', is_active: true }
 
 function OpportunitiesManager() {
   const [items, setItems] = useState([])
@@ -588,7 +588,17 @@ function OpportunitiesManager() {
 
   const startEdit = (item) => {
     setEditId(item.id)
-    setForm({ title: item.title || '', type: item.type || 'Scholarship', organization: item.organization || '', deadline: item.deadline || '', description: item.description || '', apply_link: item.apply_link || '' })
+    setForm({
+      title:       item.title        || '',
+      type:        item.type         || 'Scholarship',
+      organization:item.organization || '',
+      deadline:    item.deadline     || '',
+      description: item.description  || '',
+      apply_link:  item.apply_link   || '',
+      eligibility: item.eligibility  || '',
+      support_url: item.support_url  || '',
+      is_active:   item.is_active    !== false,
+    })
   }
 
   const cancelEdit = () => { setEditId(null); setForm(EMPTY_OPP) }
@@ -625,12 +635,22 @@ function OpportunitiesManager() {
     }
   }
 
-  const active = items.filter((i) => !isExpired(i.deadline))
-  const expired = items.filter((i) => isExpired(i.deadline))
+  const toggleActive = async (item) => {
+    try {
+      await apiFetch(`/api/opportunities/${item.id}`, { method: 'PATCH', body: { is_active: !item.is_active } })
+      show(item.is_active ? 'Hidden from public page.' : 'Now visible on public page.')
+      await load()
+    } catch (e) {
+      show(e.message, 'error')
+    }
+  }
+
+  const active  = items.filter((i) => i.is_active !== false)
+  const hidden  = items.filter((i) => i.is_active === false)
 
   return (
     <div className="space-y-6">
-      <SectionTitle>Opportunities Manager</SectionTitle>
+      <SectionTitle>Opportunities / Scholarships Page</SectionTitle>
       {toast && <Toast {...toast} />}
 
       <Panel title={editId ? 'Edit Opportunity' : 'Post New Opportunity'}>
@@ -639,26 +659,46 @@ function OpportunitiesManager() {
             <Field label="Title *">
               <TextInput required value={form.title} onChange={(e) => setF('title', e.target.value)} />
             </Field>
-            <Field label="Type">
+            <Field label="Category">
               <SelectInput value={form.type} onChange={(e) => setF('type', e.target.value)}>
                 <option>Scholarship</option>
                 <option>Job</option>
                 <option>Fellowship</option>
                 <option>Internship</option>
+                <option>Program</option>
               </SelectInput>
             </Field>
             <Field label="Organization">
-              <TextInput value={form.organization} onChange={(e) => setF('organization', e.target.value)} placeholder="Organisation name" />
+              <TextInput value={form.organization} onChange={(e) => setF('organization', e.target.value)} placeholder="e.g. Mastercard Foundation" />
             </Field>
-            <Field label="Deadline *">
-              <TextInput required type="date" value={form.deadline} onChange={(e) => setF('deadline', e.target.value)} />
+            <Field label="Deadline">
+              <TextInput type="date" value={form.deadline} onChange={(e) => setF('deadline', e.target.value)} />
             </Field>
           </div>
           <Field label="Description *">
-            <TextArea required rows={3} value={form.description} onChange={(e) => setF('description', e.target.value)} />
+            <TextArea required rows={3} value={form.description} onChange={(e) => setF('description', e.target.value)} placeholder="Brief description of the opportunity…" />
           </Field>
-          <Field label="Apply Link (URL)">
-            <TextInput type="url" placeholder="https://…" value={form.apply_link} onChange={(e) => setF('apply_link', e.target.value)} />
+          <Field label="Eligibility">
+            <TextInput value={form.eligibility} onChange={(e) => setF('eligibility', e.target.value)} placeholder="e.g. African youth 18–35, strong academic record" />
+          </Field>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Field label="Apply Now URL (external)">
+              <TextInput type="url" placeholder="https://…" value={form.apply_link} onChange={(e) => setF('apply_link', e.target.value)} />
+            </Field>
+            <Field label="Get Support URL (internal)">
+              <TextInput placeholder="/contact or /get-support" value={form.support_url} onChange={(e) => setF('support_url', e.target.value)} />
+            </Field>
+          </div>
+          <Field label="Visibility">
+            <label className="inline-flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={form.is_active}
+                onChange={(e) => setF('is_active', e.target.checked)}
+                className="w-4 h-4 rounded"
+              />
+              <span className="text-sm text-gray-700">Active (visible on public Scholarships page)</span>
+            </label>
           </Field>
           <div className="flex gap-3">
             <GoldBtn type="submit" disabled={loading}>{editId ? 'Update' : 'Post Opportunity'}</GoldBtn>
@@ -667,56 +707,61 @@ function OpportunitiesManager() {
         </form>
       </Panel>
 
-      {/* Active */}
-      <Panel title={`Active (${active.length})`}>
+      {/* Active / visible */}
+      <Panel title={`Active — visible on public page (${active.length})`}>
         {!active.length ? (
-          <p className="text-sm text-gray-400">No active opportunities.</p>
+          <p className="text-sm text-gray-400">No active opportunities. Add one above or mark an existing entry as active.</p>
         ) : (
-          <OppTable rows={active} onEdit={startEdit} onDelete={del} />
+          <OppTable rows={active} onEdit={startEdit} onDelete={del} onToggleActive={toggleActive} />
         )}
       </Panel>
 
-      {/* Expired */}
-      {expired.length > 0 && (
-        <Panel title={`Expired (${expired.length})`}>
-          <p className="text-xs text-gray-400 mb-3">These are hidden on the public page.</p>
-          <OppTable rows={expired} onEdit={startEdit} onDelete={del} />
+      {/* Hidden */}
+      {hidden.length > 0 && (
+        <Panel title={`Hidden — not shown on public page (${hidden.length})`}>
+          <p className="text-xs text-gray-400 mb-3">Toggle "Active" to show these on the Scholarships page.</p>
+          <OppTable rows={hidden} onEdit={startEdit} onDelete={del} onToggleActive={toggleActive} />
         </Panel>
       )}
     </div>
   )
 }
 
-function OppTable({ rows, onEdit, onDelete }) {
+function OppTable({ rows, onEdit, onDelete, onToggleActive }) {
   return (
     <div className="overflow-auto">
       <table className="min-w-full text-sm">
-        <TableHead cols={['Title', 'Type', 'Deadline', 'Status', 'Actions']} />
+        <TableHead cols={['Title / Org', 'Category', 'Deadline', 'Visible', 'Actions']} />
         <tbody>
-          {rows.map((item) => {
-            const exp = isExpired(item.deadline)
-            return (
-              <tr key={item.id} className="border-b border-gray-50 hover:bg-gray-50">
-                <td className="py-2.5 pr-4">
-                  <div className="font-medium text-gray-800 truncate max-w-xs">{item.title}</div>
-                  {item.organization && <div className="text-xs text-gray-400">{item.organization}</div>}
-                </td>
-                <td className="py-2.5 pr-4 text-gray-600">{item.type}</td>
-                <td className="py-2.5 pr-4 text-gray-600 whitespace-nowrap">{item.deadline || '—'}</td>
-                <td className="py-2.5 pr-4">
-                  <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${exp ? 'bg-red-50 text-red-700' : 'bg-green-50 text-green-700'}`}>
-                    {exp ? 'Expired' : 'Active'}
-                  </span>
-                </td>
-                <td className="py-2.5">
-                  <div className="flex gap-2">
-                    <OutlineBtn onClick={() => onEdit(item)}>Edit</OutlineBtn>
-                    <DangerBtn onClick={() => onDelete(item.id)}>Delete</DangerBtn>
-                  </div>
-                </td>
-              </tr>
-            )
-          })}
+          {rows.map((item) => (
+            <tr key={item.id} className="border-b border-gray-50 hover:bg-gray-50">
+              <td className="py-2.5 pr-4">
+                <div className="font-medium text-gray-800 truncate max-w-xs">{item.title}</div>
+                {item.organization && <div className="text-xs text-gray-400">{item.organization}</div>}
+              </td>
+              <td className="py-2.5 pr-4 text-gray-600">{item.type}</td>
+              <td className="py-2.5 pr-4 text-gray-600 whitespace-nowrap">{item.deadline || '—'}</td>
+              <td className="py-2.5 pr-4">
+                <button
+                  onClick={() => onToggleActive(item)}
+                  className={`text-xs px-2 py-0.5 rounded-full font-medium border transition-colors ${
+                    item.is_active !== false
+                      ? 'bg-green-50 text-green-700 border-green-200 hover:bg-green-100'
+                      : 'bg-gray-100 text-gray-500 border-gray-200 hover:bg-gray-200'
+                  }`}
+                  title="Click to toggle visibility"
+                >
+                  {item.is_active !== false ? 'Active' : 'Hidden'}
+                </button>
+              </td>
+              <td className="py-2.5">
+                <div className="flex gap-2">
+                  <OutlineBtn onClick={() => onEdit(item)}>Edit</OutlineBtn>
+                  <DangerBtn onClick={() => onDelete(item.id)}>Delete</DangerBtn>
+                </div>
+              </td>
+            </tr>
+          ))}
         </tbody>
       </table>
     </div>
@@ -953,15 +998,14 @@ function SettingsPanel() {
 // ── Sidebar ───────────────────────────────────────────────────────────────────
 
 const NAV_ITEMS = [
-  { id: 'adminManagement', label: 'Admin Management', icon: '👥' },
-  { id: 'overview', label: 'Overview', icon: '◉' },
-  { id: 'cms', label: 'CMS Editor', icon: '◎' },
-  { id: 'content', label: 'Content Editor', icon: '✎' },
-  { id: 'library', label: 'Library Manager', icon: '⊟' },
-  { id: 'opportunities', label: 'Opportunities', icon: '◈' },
-  { id: 'data', label: 'Data Manager', icon: '⊞' },
-  { id: 'adminManagement', label: 'Admin Management', icon: '👥' },
-  { id: 'settings', label: 'Settings', icon: '⚙' },
+  { id: 'overview',        label: 'Overview',                      icon: '◉' },
+  { id: 'cms',             label: 'CMS Editor',                    icon: '◎' },
+  { id: 'content',         label: 'Content Editor',                icon: '✎' },
+  { id: 'library',         label: 'Library Manager',               icon: '⊟' },
+  { id: 'opportunities',   label: 'Opportunities / Scholarships',  icon: '◈' },
+  { id: 'data',            label: 'Data Manager',                  icon: '⊞' },
+  { id: 'adminManagement', label: 'Admin Management',              icon: '👥' },
+  { id: 'settings',        label: 'Settings',                      icon: '⚙' },
 ]
 
 function Sidebar({ active, onSelect, onLogout, avatar, onAvatarChange }) {
