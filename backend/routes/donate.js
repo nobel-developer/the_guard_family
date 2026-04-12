@@ -11,40 +11,59 @@ const {
   sanitise,
 } = require('../middleware/validate')
 
-const {
-  MTN_MOMO_BASE_URL,
-  MTN_MOMO_SUBSCRIPTION_KEY,
-  MTN_MOMO_API_USER,
-  MTN_MOMO_API_KEY,
-  MTN_MOMO_TARGET_ENV,
-  MTN_MOMO_CURRENCY,
-} = process.env
+// ── Railway env var names ────────────────────────────────────────────────────
+// These must match exactly what is set in the Railway dashboard.
+const MOMO_SUBSCRIPTION_KEY = process.env.MOMO_SUBSCRIPTION_KEY
+const MOMO_API_USER         = process.env.MOMO_API_USER
+const MOMO_API_KEY          = process.env.MOMO_API_KEY
+const MOMO_ENVIRONMENT      = process.env.MOMO_ENVIRONMENT || 'sandbox'
 
-// Warn on startup if critical MoMo env vars are missing
-;['MTN_MOMO_BASE_URL', 'MTN_MOMO_SUBSCRIPTION_KEY', 'MTN_MOMO_API_USER', 'MTN_MOMO_API_KEY'].forEach((key) => {
+// Base URL is derived from MOMO_ENVIRONMENT unless overridden by MOMO_BASE_URL
+const MOMO_BASE_URL =
+  process.env.MOMO_BASE_URL ||
+  (MOMO_ENVIRONMENT === 'production'
+    ? 'https://proxy.momoapi.mtn.com'
+    : 'https://sandbox.momodeveloper.mtn.com')
+
+const MOMO_CURRENCY = process.env.MOMO_CURRENCY || 'RWF'
+
+// ── Startup diagnostics ──────────────────────────────────────────────────────
+function maskSecret(val) {
+  if (!val) return 'NOT SET'
+  if (val.length <= 8) return '****'
+  return `${val.slice(0, 4)}****${val.slice(-4)}`
+}
+
+console.log('[donate] MoMo env vars on startup:')
+console.log(`  MOMO_API_USER        = ${maskSecret(MOMO_API_USER)}`)
+console.log(`  MOMO_API_KEY         = ${maskSecret(MOMO_API_KEY)}`)
+console.log(`  MOMO_SUBSCRIPTION_KEY= ${maskSecret(MOMO_SUBSCRIPTION_KEY)}`)
+console.log(`  MOMO_ENVIRONMENT     = ${MOMO_ENVIRONMENT}`)
+console.log(`  MOMO_BASE_URL        = ${MOMO_BASE_URL}`)
+console.log(`  MOMO_CURRENCY        = ${MOMO_CURRENCY}`)
+
+;['MOMO_SUBSCRIPTION_KEY', 'MOMO_API_USER', 'MOMO_API_KEY'].forEach((key) => {
   if (!process.env[key]) console.warn(`[donate] WARNING: env var ${key} is not set`)
 })
 
 // ── MoMo helper: get Collections Bearer token ────────────────────────────────
 
 async function getMoMoToken() {
-  const tokenUrl = `${MTN_MOMO_BASE_URL}/collection/token/`
-  const credentials = Buffer.from(`${MTN_MOMO_API_USER}:${MTN_MOMO_API_KEY}`).toString('base64')
+  const tokenUrl = `${MOMO_BASE_URL}/collection/token/`
+  const credentials = Buffer.from(`${MOMO_API_USER}:${MOMO_API_KEY}`).toString('base64')
 
   console.log('[MoMo] Requesting token from:', tokenUrl)
-  console.log('[MoMo] Token request headers:', {
-    Authorization: `Basic ${credentials.slice(0, 8)}...[redacted]`,
-    'Ocp-Apim-Subscription-Key': MTN_MOMO_SUBSCRIPTION_KEY
-      ? `${MTN_MOMO_SUBSCRIPTION_KEY.slice(0, 6)}...[redacted]`
-      : 'NOT SET',
-  })
-  console.log('[MoMo] API_USER set:', !!MTN_MOMO_API_USER, '| API_KEY set:', !!MTN_MOMO_API_KEY)
+  console.log('[MoMo] Env vars at call time:')
+  console.log(`  MOMO_API_USER        = ${maskSecret(MOMO_API_USER)}`)
+  console.log(`  MOMO_API_KEY         = ${maskSecret(MOMO_API_KEY)}`)
+  console.log(`  MOMO_SUBSCRIPTION_KEY= ${maskSecret(MOMO_SUBSCRIPTION_KEY)}`)
+  console.log(`  MOMO_ENVIRONMENT     = ${MOMO_ENVIRONMENT}`)
 
   const res = await fetch(tokenUrl, {
     method: 'POST',
     headers: {
       Authorization: `Basic ${credentials}`,
-      'Ocp-Apim-Subscription-Key': MTN_MOMO_SUBSCRIPTION_KEY,
+      'Ocp-Apim-Subscription-Key': MOMO_SUBSCRIPTION_KEY,
     },
   })
 
@@ -60,7 +79,7 @@ async function getMoMoToken() {
   }
 
   const data = await res.json()
-  console.log('[MoMo] Token obtained successfully, token_type:', data.token_type, '| expires_in:', data.expires_in)
+  console.log('[MoMo] Token obtained — token_type:', data.token_type, '| expires_in:', data.expires_in)
   return data.access_token
 }
 
@@ -90,7 +109,6 @@ router.post('/', donateLimiter, async (req, res, next) => {
     const internationalPhone = normalisePhone(phone)
     const referenceId = uuidv4()
     const externalId = uuidv4()
-    const currency = MTN_MOMO_CURRENCY || 'RWF'
 
     // ── Get MoMo token ──────────────────────────────────────────────────
     let token
@@ -102,10 +120,10 @@ router.post('/', donateLimiter, async (req, res, next) => {
     }
 
     // ── Initiate payment request ────────────────────────────────────────
-    const payUrl = `${MTN_MOMO_BASE_URL}/collection/v1_0/requesttopay`
+    const payUrl = `${MOMO_BASE_URL}/collection/v1_0/requesttopay`
     const requestBody = {
       amount: String(Math.round(parsedAmount)),
-      currency,
+      currency: MOMO_CURRENCY,
       externalId,
       payer: {
         partyIdType: 'MSISDN',
@@ -114,18 +132,15 @@ router.post('/', donateLimiter, async (req, res, next) => {
       payerMessage: 'Donation to The Guard Family Foundation',
       payeeNote: 'Guard Foundation Donation',
     }
-    const requestHeaders = {
-      Authorization: `Bearer ${token.slice(0, 10)}...[redacted]`,
-      'X-Reference-Id': referenceId,
-      'X-Target-Environment': MTN_MOMO_TARGET_ENV || 'sandbox',
-      'Ocp-Apim-Subscription-Key': MTN_MOMO_SUBSCRIPTION_KEY
-        ? `${MTN_MOMO_SUBSCRIPTION_KEY.slice(0, 6)}...[redacted]`
-        : 'NOT SET',
-      'Content-Type': 'application/json',
-    }
 
     console.log('[MoMo] Initiating requesttopay to:', payUrl)
-    console.log('[MoMo] Request headers:', requestHeaders)
+    console.log('[MoMo] Request headers (masked):', {
+      Authorization: `Bearer ${token ? token.slice(0, 10) + '...[redacted]' : 'MISSING'}`,
+      'X-Reference-Id': referenceId,
+      'X-Target-Environment': MOMO_ENVIRONMENT,
+      'Ocp-Apim-Subscription-Key': maskSecret(MOMO_SUBSCRIPTION_KEY),
+      'Content-Type': 'application/json',
+    })
     console.log('[MoMo] Request body:', JSON.stringify(requestBody, null, 2))
 
     const momoRes = await fetch(payUrl, {
@@ -133,8 +148,8 @@ router.post('/', donateLimiter, async (req, res, next) => {
       headers: {
         Authorization: `Bearer ${token}`,
         'X-Reference-Id': referenceId,
-        'X-Target-Environment': MTN_MOMO_TARGET_ENV || 'sandbox',
-        'Ocp-Apim-Subscription-Key': MTN_MOMO_SUBSCRIPTION_KEY,
+        'X-Target-Environment': MOMO_ENVIRONMENT,
+        'Ocp-Apim-Subscription-Key': MOMO_SUBSCRIPTION_KEY,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(requestBody),
@@ -163,7 +178,7 @@ router.post('/', donateLimiter, async (req, res, next) => {
     const { error: dbError } = await supabase.from('donations').insert({
       reference_id: referenceId,
       amount: parsedAmount,
-      currency,
+      currency: MOMO_CURRENCY,
       phone: internationalPhone,
       donor_name: donorName ? sanitise(donorName, 150) : null,
       donor_email: donorEmail ? String(donorEmail).trim().toLowerCase() : null,
@@ -206,14 +221,14 @@ router.get('/status/:referenceId', async (req, res, next) => {
     }
 
     // ── Query MoMo for transaction status ───────────────────────────────
-    const statusUrl = `${MTN_MOMO_BASE_URL}/collection/v1_0/requesttopay/${referenceId}`
+    const statusUrl = `${MOMO_BASE_URL}/collection/v1_0/requesttopay/${referenceId}`
     console.log('[MoMo/status] Checking transaction status at:', statusUrl)
 
     const momoRes = await fetch(statusUrl, {
       headers: {
         Authorization: `Bearer ${token}`,
-        'X-Target-Environment': MTN_MOMO_TARGET_ENV || 'sandbox',
-        'Ocp-Apim-Subscription-Key': MTN_MOMO_SUBSCRIPTION_KEY,
+        'X-Target-Environment': MOMO_ENVIRONMENT,
+        'Ocp-Apim-Subscription-Key': MOMO_SUBSCRIPTION_KEY,
       },
     })
 
@@ -239,7 +254,7 @@ router.get('/status/:referenceId', async (req, res, next) => {
     const momoStatus = momoData.status
     const appStatus =
       momoStatus === 'SUCCESSFUL' ? 'successful'
-      : momoStatus === 'FAILED' ? 'failed'
+      : momoStatus === 'FAILED'     ? 'failed'
       : 'pending'
 
     // ── Update donation record in Supabase ───────────────────────────────
