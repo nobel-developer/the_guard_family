@@ -8,6 +8,8 @@ import { useCMS } from '../hooks/useCMS'
 import { useFeatureFlags } from '../hooks/useFeatureFlags'
 import { useSEO } from '../hooks/useSEO'
 
+const FORMSPREE_ID = import.meta.env.VITE_FORMSPREE_VOLUNTEER
+
 export default function Volunteer() {
   useSEO('Volunteer | Guard Family Foundation', 'Volunteer with the Guard Family Foundation in Rwanda. Apply to support displaced youth through mentorship, teaching, and community work.')
   const { language } = useContext(LanguageContext)
@@ -63,14 +65,13 @@ export default function Volunteer() {
     setLoading(true)
     setError(null)
     try {
-      const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3001'
-      const res = await fetch(`${API_BASE}/api/volunteer`, {
+      const res = await fetch(`https://formspree.io/f/${FORMSPREE_ID}`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify(formData),
       })
       const data = await res.json()
-      if (res.ok && data.success) {
+      if (res.ok) {
         setSubmitted(true)
         setFormData({ name: '', email: '', role: '', availability: '', motivation: '', profile_picture_url: '' })
         setTimeout(() => setSubmitted(false), 7000)

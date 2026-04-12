@@ -3,7 +3,7 @@ import { Send, CheckCircle } from 'lucide-react'
 import { useCMS } from '../hooks/useCMS'
 import { useSEO } from '../hooks/useSEO'
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3001'
+const FORMSPREE_ID = import.meta.env.VITE_FORMSPREE_SUGGEST
 const CATEGORIES = ['Suggestion', 'Question', 'Report Issue', 'Partnership', 'Other']
 
 export default function SuggestPage() {
@@ -32,13 +32,13 @@ export default function SuggestPage() {
     setIsSubmitting(true)
     setError(null)
     try {
-      const res = await fetch(`${API_BASE}/api/suggest`, {
+      const res = await fetch(`https://formspree.io/f/${FORMSPREE_ID}`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify(formData),
       })
       const data = await res.json()
-      if (res.ok && data.success) {
+      if (res.ok) {
         setFormData({ name: '', email: '', subject: '', message: '', category: 'Suggestion' })
         setIsSubmitted(true)
       } else {

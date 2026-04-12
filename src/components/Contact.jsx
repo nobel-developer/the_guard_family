@@ -4,7 +4,7 @@ import { LanguageContext } from '../contexts/LanguageContext'
 import { CONTACT_TRANSLATIONS } from '../i18n/translations'
 import { useCMS } from '../hooks/useCMS'
 
-const API = import.meta.env.VITE_API_URL || 'http://localhost:3001'
+const FORMSPREE_ID = import.meta.env.VITE_FORMSPREE_CONTACT
 
 export default function Contact() {
   const { language } = useContext(LanguageContext)
@@ -41,13 +41,13 @@ export default function Contact() {
     setFormLoading(true)
     setError(null)
     try {
-      const response = await fetch(`${API}/api/contact`, {
+      const response = await fetch(`https://formspree.io/f/${FORMSPREE_ID}`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify(formData),
       })
       const data = await response.json()
-      if (response.ok && data.success) {
+      if (response.ok) {
         setSubmitted(true)
         setFormData({ firstName: '', lastName: '', email: '', reason: '', message: '' })
         setTimeout(() => setSubmitted(false), 5000)
