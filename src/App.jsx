@@ -1,5 +1,5 @@
 import React, { lazy, Suspense } from 'react'
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import Navigation from './components/Navigation'
 import Footer from './components/Footer'
 import { LanguageProvider } from './contexts/LanguageContext'
@@ -19,6 +19,7 @@ import ContactPage from './pages/ContactPage'
 import JoinUs from './pages/JoinUs'
 import Library from './pages/Library'
 import Opportunities from './pages/Opportunities'
+import PartnersPage from './pages/PartnersPage'
 import SuggestPage from './pages/SuggestPage'
 import FAQ from './pages/FAQ'
 import Unsubscribe from './pages/Unsubscribe'
@@ -75,11 +76,12 @@ function AppLayout() {
           <Route path="/projects"       element={<Projects />} />
           <Route path="/faq"            element={<FAQ />} />
           <Route path="/newsletter"     element={<Newsletter />} />
-          <Route path="/scholarships"   element={<Scholarships />} />
+          <Route path="/scholarships"   element={<Navigate to="/opportunities" replace />} />
           <Route path="/volunteer"      element={<Volunteer />} />
           <Route path="/gallery"        element={<Gallery />} />
           <Route path="/library"        element={<Library />} />
           <Route path="/opportunities"  element={<Opportunities />} />
+          <Route path="/partners"       element={<PartnersPage />} />
           <Route path="/suggest"        element={<SuggestPage />} />
           <Route path="/donate"         element={<Donate />} />
           <Route path="/contact"        element={<ContactPage />} />

@@ -850,6 +850,299 @@ const DATA_SOURCES = [
   },
 ]
 
+// ── Partners Manager ──────────────────────────────────────────────────────────
+
+const EMPTY_PARTNER = {
+  name: '',
+  type: 'Technology',
+  description: '',
+  website_url: '',
+  logo_url: '',
+  is_active: true,
+}
+
+const PARTNER_TYPES = ['Technology','NGO','Government','Education','Health','Finance','Media','Other']
+
+function PartnersManager() {
+  const [items, setItems] = useState([])
+  const [form, setForm] = useState(EMPTY_PARTNER)
+  const [editId, setEditId] = useState(null)
+  const [loading, setLoading] = useState(false)
+  const [toast, show] = useToast()
+
+  const { url, key } = sbConfig()
+
+  const sbHeaders = {
+    apikey: key,
+    Authorization: `Bearer ${key}`,
+    'Content-Type': 'application/json',
+    Prefer: 'return=representation',
+  }
+
+  const load = async () => {
+    setLoading(true)
+    try {
+      const res = await fetch(`${url}/rest/v1/partners?select=*&order=created_at.asc`, { headers: sbHeaders })
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      const data = await res.json()
+      setItems(data || [])
+    } catch (e) {
+      show(e.message, 'error')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => { load() }, []) // eslint-disable-line
+
+  const setF = (k, v) => setForm((p) => ({ ...p, [k]: v }))
+
+  const startEdit = (item) => {
+    setEditId(item.id)
+    setForm({
+      name:        item.name        || '',
+      type:        item.type        || 'Technology',
+      description: item.description || '',
+      website_url: item.website_url || '',
+      logo_url:    item.logo_url    || '',
+      is_active:   item.is_active   !== false,
+    })
+  }
+
+  const cancelEdit = () => { setEditId(null); setForm(EMPTY_PARTNER) }
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    if (!form.name.trim()) return show('Name is required.', 'error')
+    setLoading(true)
+    try {
+      const payload = {
+        name:        form.name.trim(),
+        type:        form.type,
+        description: form.description.trim() || null,
+        website_url: form.website_url.trim() || null,
+        logo_url:    form.logo_url.trim()    || null,
+        is_active:   form.is_active,
+      }
+      if (editId) {
+        const res = await fetch(`${url}/rest/v1/partners?id=eq.${editId}`, {
+          method: 'PATCH',
+          headers: sbHeaders,
+          body: JSON.stringify(payload),
+        })
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
+        show('Partner updated.')
+      } else {
+        const res = await fetch(`${url}/rest/v1/partners`, {
+          method: 'POST',
+          headers: sbHeaders,
+          body: JSON.stringify(payload),
+        })
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
+        show('Partner added.')
+      }
+      cancelEdit()
+      await load()
+    } catch (e) {
+      show(e.message, 'error')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const del = async (id) => {
+    if (!window.confirm('Delete this partner? This cannot be undone.')) return
+    setLoading(true)
+    try {
+      const res = await fetch(`${url}/rest/v1/partners?id=eq.${id}`, {
+        method: 'DELETE',
+        headers: sbHeaders,
+      })
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      show('Deleted.')
+      await load()
+    } catch (e) {
+      show(e.message, 'error')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const toggleActive = async (item) => {
+    try {
+      const res = await fetch(`${url}/rest/v1/partners?id=eq.${item.id}`, {
+        method: 'PATCH',
+        headers: sbHeaders,
+        body: JSON.stringify({ is_active: !item.is_active }),
+      })
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      show(item.is_active ? 'Hidden from public page.' : 'Now visible on public page.')
+      await load()
+    } catch (e) {
+      show(e.message, 'error')
+    }
+  }
+
+  const active = items.filter((i) => i.is_active !== false)
+  const hidden = items.filter((i) => i.is_active === false)
+
+  return (
+    <div className="space-y-6">
+      <SectionTitle>Partners Page</SectionTitle>
+      {toast && <Toast {...toast} />}
+
+      <Panel title={editId ? 'Edit Partner' : 'Add New Partner'}>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Field label="Name *">
+              <TextInput required value={form.name} onChange={(e) => setF('name', e.target.value)} placeholder="Organisation name" />
+            </Field>
+            <Field label="Type">
+              <SelectInput value={form.type} onChange={(e) => setF('type', e.target.value)}>
+                {PARTNER_TYPES.map((t) => <option key={t}>{t}</option>)}
+              </SelectInput>
+            </Field>
+          </div>
+          <Field label="Description">
+            <textarea
+              rows={3}
+              value={form.description}
+              onChange={(e) => setF('description', e.target.value)}
+              placeholder="Short description of the organisation and partnership"
+              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </Field>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Field label="Website URL">
+              <TextInput value={form.website_url} onChange={(e) => setF('website_url', e.target.value)} placeholder="https://example.com" />
+            </Field>
+            <Field label="Logo URL">
+              <TextInput value={form.logo_url} onChange={(e) => setF('logo_url', e.target.value)} placeholder="https://... (leave blank to use default icon)" />
+            </Field>
+          </div>
+          <div className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              id="partner_active"
+              checked={form.is_active}
+              onChange={(e) => setF('is_active', e.target.checked)}
+              className="w-4 h-4 rounded border-gray-300 accent-blue-600"
+            />
+            <label htmlFor="partner_active" className="text-sm text-gray-700">Visible on public Partners page</label>
+          </div>
+          <div className="flex gap-2 justify-end pt-2 border-t border-gray-100">
+            {editId && (
+              <button type="button" onClick={cancelEdit} className="px-4 py-2 border border-gray-300 rounded-lg text-sm text-gray-600 hover:bg-gray-50 transition">
+                Cancel
+              </button>
+            )}
+            <button
+              type="submit"
+              disabled={loading}
+              className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 disabled:opacity-50 transition"
+            >
+              {loading ? 'Saving…' : editId ? 'Update Partner' : 'Add Partner'}
+            </button>
+          </div>
+        </form>
+      </Panel>
+
+      {/* Active partners */}
+      <Panel title={`Active Partners (${active.length})`}>
+        {loading && items.length === 0 ? (
+          <p className="text-sm text-gray-400 py-4 text-center">Loading…</p>
+        ) : active.length === 0 ? (
+          <p className="text-sm text-gray-400 py-4 text-center">No active partners yet.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs">
+              <thead>
+                <tr className="border-b border-gray-100">
+                  {['Name','Type','Website','Visible','Actions'].map((h) => (
+                    <th key={h} className="text-left py-2 px-3 text-gray-500 font-semibold">{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {active.map((item) => (
+                  <tr key={item.id} className="border-b border-gray-50 hover:bg-gray-50">
+                    <td className="py-2 px-3 font-medium text-gray-800">{item.name}</td>
+                    <td className="py-2 px-3 text-gray-500">{item.type}</td>
+                    <td className="py-2 px-3">
+                      {item.website_url
+                        ? <a href={item.website_url} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">Link</a>
+                        : <span className="text-gray-400">—</span>}
+                    </td>
+                    <td className="py-2 px-3">
+                      <button
+                        type="button"
+                        onClick={() => toggleActive(item)}
+                        className="text-green-600 font-semibold hover:text-amber-600 transition text-[11px]"
+                        title="Click to hide"
+                      >
+                        ✅ Visible
+                      </button>
+                    </td>
+                    <td className="py-2 px-3">
+                      <div className="flex gap-2">
+                        <button type="button" onClick={() => startEdit(item)} className="text-blue-600 hover:underline">Edit</button>
+                        <button type="button" onClick={() => del(item.id)} className="text-red-500 hover:underline">Delete</button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Panel>
+
+      {/* Hidden partners */}
+      {hidden.length > 0 && (
+        <Panel title={`Hidden Partners (${hidden.length})`}>
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs">
+              <thead>
+                <tr className="border-b border-gray-100">
+                  {['Name','Type','Visible','Actions'].map((h) => (
+                    <th key={h} className="text-left py-2 px-3 text-gray-500 font-semibold">{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {hidden.map((item) => (
+                  <tr key={item.id} className="border-b border-gray-50 hover:bg-gray-50 opacity-60">
+                    <td className="py-2 px-3 font-medium text-gray-800">{item.name}</td>
+                    <td className="py-2 px-3 text-gray-500">{item.type}</td>
+                    <td className="py-2 px-3">
+                      <button
+                        type="button"
+                        onClick={() => toggleActive(item)}
+                        className="text-amber-600 font-semibold hover:text-green-600 transition text-[11px]"
+                        title="Click to show"
+                      >
+                        ⚠️ Hidden
+                      </button>
+                    </td>
+                    <td className="py-2 px-3">
+                      <div className="flex gap-2">
+                        <button type="button" onClick={() => startEdit(item)} className="text-blue-600 hover:underline">Edit</button>
+                        <button type="button" onClick={() => del(item.id)} className="text-red-500 hover:underline">Delete</button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Panel>
+      )}
+    </div>
+  )
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+
 function DataManager() {
   const [activeKey, setActiveKey] = useState('contact_submissions')
   const [cache, setCache] = useState({})
@@ -1020,6 +1313,7 @@ const NAV_ITEMS = [
   { id: 'content',         label: 'Content Editor',                icon: '✎' },
   { id: 'library',         label: 'Library Manager',               icon: '⊟' },
   { id: 'opportunities',   label: 'Opportunities / Scholarships',  icon: '◈' },
+  { id: 'partners',        label: 'Partners Page',                 icon: '🤝' },
   { id: 'data',            label: 'Data Manager',                  icon: '⊞' },
   { id: 'adminManagement', label: 'Admin Management',              icon: '👥' },
   { id: 'settings',        label: 'Settings',                      icon: '⚙' },
@@ -1416,6 +1710,7 @@ export default function SuperAdmin() {
     content: <ContentEditor />,
     library: <LibraryManager />,
     opportunities: <OpportunitiesManager />,
+    partners: <PartnersManager />,
     data: <DataManager />,
     adminManagement: <AdminManagement />,
     settings: <SettingsPanel />,

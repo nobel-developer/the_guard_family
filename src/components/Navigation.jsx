@@ -28,21 +28,20 @@ const GROUP_LABELS = {
 
 // Extra labels not in NAV_TRANSLATIONS
 const EXTRA_LABELS = {
-  EN: { library: 'Free Library', joinUs: 'Join Us', opportunities: 'Opportunities', suggest: 'Suggest to Us' },
-  FR: { library: 'Bibliothèque', joinUs: 'Rejoignez-nous', opportunities: 'Opportunités', suggest: 'Suggérer' },
-  SW: { library: 'Maktaba', joinUs: 'Jiunge Nasi', opportunities: 'Fursa', suggest: 'Pendekeza' },
-  ES: { library: 'Biblioteca', joinUs: 'Únete', opportunities: 'Oportunidades', suggest: 'Sugerir' },
-  AR: { library: 'المكتبة', joinUs: 'انضم إلينا', opportunities: 'الفرص', suggest: 'اقترح' },
-  PT: { library: 'Biblioteca', joinUs: 'Junte-se', opportunities: 'Oportunidades', suggest: 'Sugerir' },
+  EN: { library: 'Free Library', joinUs: 'Join Us', opportunities: 'Opportunities', suggest: 'Suggest to Us', partners: 'Partners' },
+  FR: { library: 'Bibliothèque', joinUs: 'Rejoignez-nous', opportunities: 'Opportunités', suggest: 'Suggérer', partners: 'Partenaires' },
+  SW: { library: 'Maktaba', joinUs: 'Jiunge Nasi', opportunities: 'Fursa', suggest: 'Pendekeza', partners: 'Washirika' },
+  ES: { library: 'Biblioteca', joinUs: 'Únete', opportunities: 'Oportunidades', suggest: 'Sugerir', partners: 'Socios' },
+  AR: { library: 'المكتبة', joinUs: 'انضم إلينا', opportunities: 'الفرص', suggest: 'اقترح', partners: 'الشركاء' },
+  PT: { library: 'Biblioteca', joinUs: 'Junte-se', opportunities: 'Oportunidades', suggest: 'Sugerir', partners: 'Parceiros' },
 }
 
 function buildMenuData(t, e, isEnabled) {
   const programs = [
-    { label: t.projects,     to: '/projects' },
-    { label: t.scholarships, to: '/scholarships' },
-    { label: t.gallery,      to: '/gallery' },
+    { label: t.projects, to: '/projects' },
+    { label: t.gallery,  to: '/gallery' },
   ]
-  if (isEnabled('newsletter_signups'))  programs.splice(2, 0, { label: t.newsletter, to: '/newsletter' })
+  if (isEnabled('newsletter_signups'))  programs.splice(1, 0, { label: t.newsletter, to: '/newsletter' })
   if (isEnabled('public_library'))      programs.push({ label: e.library, to: '/library' })
 
   const getInvolved = []
@@ -50,6 +49,7 @@ function buildMenuData(t, e, isEnabled) {
   if (isEnabled('donations_page'))         getInvolved.push({ label: t.donate,    to: '/donate' })
   getInvolved.push({ label: e.joinUs, to: '/join' })
   if (isEnabled('opportunities_page'))     getInvolved.push({ label: e.opportunities, to: '/opportunities' })
+  getInvolved.push({ label: e.partners, to: '/partners' })
 
   return {
     about: [
