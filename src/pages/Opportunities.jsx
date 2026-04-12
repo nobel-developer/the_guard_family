@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react'
 import { ExternalLink } from 'lucide-react'
 import { useCMS } from '../hooks/useCMS'
+import { useSEO } from '../hooks/useSEO'
 
 // ── Filter tabs ────────────────────────────────────────────────────────────────
 
@@ -181,6 +182,7 @@ function OpportunityCard({ item }) {
 // ── Main page ──────────────────────────────────────────────────────────────────
 
 export default function Opportunities() {
+  useSEO('Opportunities | Guard Family Foundation', 'Browse scholarships, jobs, fellowships, and internship opportunities posted by the Guard Family Foundation.')
   const { data: cms } = useCMS('opportunities')
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)

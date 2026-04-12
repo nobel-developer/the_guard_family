@@ -3,6 +3,7 @@ import { X, ArrowLeft, ArrowRight, Play } from 'lucide-react'
 import { LanguageContext } from '../contexts/LanguageContext'
 import { GALLERY_TRANSLATIONS } from '../i18n/translations'
 import { useCMS } from '../hooks/useCMS'
+import { useSEO } from '../hooks/useSEO'
 
 // ── YouTube helpers ───────────────────────────────────────────────────────────
 
@@ -253,6 +254,7 @@ function AlbumCard({ album, onClick }) {
 // ── Main Gallery page ─────────────────────────────────────────────────────────
 
 export default function Gallery() {
+  useSEO('Gallery | Guard Family Foundation', 'Browse photos and videos from Guard Family Foundation events, programs, and community activities in Rwanda.')
   const { language } = useContext(LanguageContext)
   const t = GALLERY_TRANSLATIONS[language] || GALLERY_TRANSLATIONS.EN
   const { data: cms } = useCMS('gallery')

@@ -6,8 +6,10 @@ import { VOLUNTEER_TRANSLATIONS } from '../i18n/translations'
 import AvatarUpload from '../components/AvatarUpload'
 import { useCMS } from '../hooks/useCMS'
 import { useFeatureFlags } from '../hooks/useFeatureFlags'
+import { useSEO } from '../hooks/useSEO'
 
 export default function Volunteer() {
+  useSEO('Volunteer | Guard Family Foundation', 'Volunteer with the Guard Family Foundation in Rwanda. Apply to support displaced youth through mentorship, teaching, and community work.')
   const { language } = useContext(LanguageContext)
   const t = VOLUNTEER_TRANSLATIONS[language] || VOLUNTEER_TRANSLATIONS.EN
   const { data: cms } = useCMS('volunteer')

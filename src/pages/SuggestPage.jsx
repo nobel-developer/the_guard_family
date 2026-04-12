@@ -1,11 +1,13 @@
 import React, { useState } from 'react'
 import { Send, CheckCircle } from 'lucide-react'
 import { useCMS } from '../hooks/useCMS'
+import { useSEO } from '../hooks/useSEO'
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3001'
 const CATEGORIES = ['Suggestion', 'Question', 'Report Issue', 'Partnership', 'Other']
 
 export default function SuggestPage() {
+  useSEO('Suggest to Us | Guard Family Foundation', 'Share a suggestion, question, or feedback with the Guard Family Foundation team.')
   const { data: cms } = useCMS('suggest')
 
   const title          = cms?.title          || 'Share Your Thoughts'

@@ -3,6 +3,7 @@ import { ChevronDown, ChevronUp, HelpCircle } from 'lucide-react'
 import { LanguageContext } from '../contexts/LanguageContext'
 import { FAQ_TRANSLATIONS } from '../i18n/translations'
 import { useCMS } from '../hooks/useCMS'
+import { useSEO } from '../hooks/useSEO'
 
 const FAQItem = ({ question, answer, isOpen, onToggle }) => (
   <div className="border border-gray-200 rounded-lg overflow-hidden">
@@ -50,6 +51,7 @@ const FAQCategory = ({ title, questions, openItems, onToggle }) => (
 )
 
 export default function FAQ() {
+  useSEO('FAQ | Guard Family Foundation', 'Frequently asked questions about the Guard Family Foundation, our programs, and how you can get involved.')
   const { language } = useContext(LanguageContext)
   const t = FAQ_TRANSLATIONS[language] || FAQ_TRANSLATIONS.EN
   const { data: cms } = useCMS('faq')

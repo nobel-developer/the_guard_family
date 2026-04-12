@@ -1,8 +1,10 @@
 import React from 'react'
 import Contact from '../components/Contact'
 import { useFeatureFlags } from '../hooks/useFeatureFlags'
+import { useSEO } from '../hooks/useSEO'
 
 export default function ContactPage() {
+  useSEO('Contact Us | Guard Family Foundation', 'Get in touch with the Guard Family Foundation. We\'re based in Kigali, Rwanda and respond within 48 hours.')
   const { isEnabled } = useFeatureFlags()
 
   if (!isEnabled('contact_form')) {

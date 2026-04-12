@@ -3,6 +3,7 @@ import { ArrowRight, Briefcase, BookOpen, Award } from 'lucide-react'
 import { LanguageContext } from '../contexts/LanguageContext'
 import { SCHOLARSHIPS_TRANSLATIONS } from '../i18n/translations'
 import { useCMS } from '../hooks/useCMS'
+import { useSEO } from '../hooks/useSEO'
 
 const ICONS_MAP = { Scholarship: Award, Internship: Briefcase, Job: Briefcase, Program: BookOpen }
 const TYPE_COLORS = {
@@ -14,6 +15,7 @@ const TYPE_COLORS = {
 const ALL_TYPES = ['All', 'Scholarship', 'Internship', 'Job', 'Program']
 
 export default function Scholarships() {
+  useSEO('Scholarships | Guard Family Foundation', 'Discover scholarship and internship opportunities offered by the Guard Family Foundation for displaced youth in Rwanda.')
   const { language } = useContext(LanguageContext)
   const t = SCHOLARSHIPS_TRANSLATIONS[language] || SCHOLARSHIPS_TRANSLATIONS.EN
   const { data: cms } = useCMS('scholarship')

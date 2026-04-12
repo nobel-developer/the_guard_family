@@ -2,8 +2,10 @@ import React, { useContext } from 'react'
 import Team from '../components/Team'
 import { LanguageContext } from '../contexts/LanguageContext'
 import { OUR_TEAM_TRANSLATIONS } from '../i18n/translations'
+import { useSEO } from '../hooks/useSEO'
 
 export default function OurTeam() {
+  useSEO('Our Team | Guard Family Foundation', 'Meet the dedicated team behind the Guard Family Foundation working to empower displaced youth in Rwanda.')
   const { language } = useContext(LanguageContext)
   const t = OUR_TEAM_TRANSLATIONS[language] || OUR_TEAM_TRANSLATIONS.EN
 

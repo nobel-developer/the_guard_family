@@ -3,6 +3,7 @@ import { ArrowRight } from 'lucide-react'
 import { LanguageContext } from '../contexts/LanguageContext'
 import { PROJECTS_TRANSLATIONS } from '../i18n/translations'
 import { useCMS } from '../hooks/useCMS'
+import { useSEO } from '../hooks/useSEO'
 
 const STATUS_BADGE = {
   'Live':         'bg-green-100 text-green-700',
@@ -11,6 +12,7 @@ const STATUS_BADGE = {
 }
 
 export default function Projects() {
+  useSEO('Projects | Guard Family Foundation', 'Explore the Guard Family Foundation\'s active projects supporting displaced youth in Rwanda with education and mentorship.')
   const { language } = useContext(LanguageContext)
   const t = PROJECTS_TRANSLATIONS[language] || PROJECTS_TRANSLATIONS.EN
   const { data: projectsCms } = useCMS('projects')

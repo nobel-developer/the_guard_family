@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react'
 import { useSearchParams, Link } from 'react-router-dom'
+import { useSEO } from '../hooks/useSEO'
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3001'
 
 export default function Unsubscribe() {
+  useSEO('Unsubscribe | Guard Family Foundation', 'Unsubscribe from the Guard Family Foundation newsletter.')
   const [searchParams] = useSearchParams()
   const email = searchParams.get('email') || ''
 

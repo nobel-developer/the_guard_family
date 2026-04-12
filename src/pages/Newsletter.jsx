@@ -4,8 +4,10 @@ import { LanguageContext } from '../contexts/LanguageContext'
 import { NEWSLETTER_TRANSLATIONS } from '../i18n/translations'
 import { useFeatureFlags } from '../hooks/useFeatureFlags'
 import { useCMS } from '../hooks/useCMS'
+import { useSEO } from '../hooks/useSEO'
 
 export default function Newsletter() {
+  useSEO('Newsletter | Guard Family Foundation', 'Subscribe to the Guard Family Foundation newsletter for updates on our work, impact stories, and opportunities to help.')
   const { language } = useContext(LanguageContext)
   const t = NEWSLETTER_TRANSLATIONS[language] || NEWSLETTER_TRANSLATIONS.EN
   const { isEnabled } = useFeatureFlags()

@@ -1,5 +1,6 @@
 import { useState, useContext } from 'react'
 import { Heart, Globe } from 'lucide-react'
+import { useSEO } from '../hooks/useSEO'
 import { LanguageContext } from '../contexts/LanguageContext'
 import { DONATE_TRANSLATIONS } from '../i18n/translations'
 import { useCMS } from '../hooks/useCMS'
@@ -7,6 +8,7 @@ import { useFeatureFlags } from '../hooks/useFeatureFlags'
 
 
 export default function Donate() {
+  useSEO('Donate | Guard Family Foundation', 'Support displaced youth in Rwanda. Donate to the Guard Family Foundation via MTN MoMo or international bank transfer.')
   const { language } = useContext(LanguageContext)
   const t = DONATE_TRANSLATIONS[language] || DONATE_TRANSLATIONS.EN
   const { data: cms } = useCMS('donate')

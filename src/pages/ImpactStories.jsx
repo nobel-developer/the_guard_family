@@ -3,8 +3,10 @@ import { LanguageContext } from '../contexts/LanguageContext'
 import { IMPACT_STORIES_TRANSLATIONS } from '../i18n/translations'
 import Impact from '../components/Impact'
 import { useCMS } from '../hooks/useCMS'
+import { useSEO } from '../hooks/useSEO'
 
 export default function ImpactStories() {
+  useSEO('Impact Stories | Guard Family Foundation', 'Read real stories of transformation from displaced youth supported by the Guard Family Foundation in Rwanda.')
   const { language } = useContext(LanguageContext)
   const t = IMPACT_STORIES_TRANSLATIONS[language] || IMPACT_STORIES_TRANSLATIONS.EN
   const { data: cms } = useCMS('impact')

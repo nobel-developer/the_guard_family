@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, useId } from 'react'
 import { BookOpen, FileText, Lightbulb, Microscope, Scroll, Landmark, Download, ExternalLink, Search, X } from 'lucide-react'
 import { useFeatureFlags } from '../hooks/useFeatureFlags'
 import { useCMS } from '../hooks/useCMS'
+import { useSEO } from '../hooks/useSEO'
 
 // ── Categories ────────────────────────────────────────────────────────────────
 
@@ -193,6 +194,7 @@ function ResourceCard({ item }) {
 // ── Main page ─────────────────────────────────────────────────────────────────
 
 export default function Library() {
+  useSEO('Free Library | Guard Family Foundation', 'Access free educational books, guides, and resources curated by the Guard Family Foundation for youth in Rwanda.')
   const { isEnabled } = useFeatureFlags()
   const { data: cms } = useCMS('library')
   const [items, setItems] = useState([])

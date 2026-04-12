@@ -4,10 +4,12 @@ import { LanguageContext } from '../contexts/LanguageContext'
 import { JOINUS_TRANSLATIONS } from '../i18n/translations'
 import AvatarUpload from '../components/AvatarUpload'
 import { useCMS } from '../hooks/useCMS'
+import { useSEO } from '../hooks/useSEO'
 
 const ICON_MAP = { Users, Heart, Briefcase, Star }
 
 export default function JoinUs() {
+  useSEO('Join Us | Guard Family Foundation', 'Join the Guard Family Foundation as a volunteer, donor, partner, or board member and help empower displaced youth in Rwanda.')
   const { language } = useContext(LanguageContext)
   const t = JOINUS_TRANSLATIONS[language] || JOINUS_TRANSLATIONS.EN
   const { data: cms } = useCMS('joinus')
