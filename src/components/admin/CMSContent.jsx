@@ -21,6 +21,7 @@ import { useAdmin } from '../../contexts/AdminContext'
 import { NAV_TRANSLATIONS, HERO_TRANSLATIONS, ABOUT_TRANSLATIONS, PROGRAMS_TRANSLATIONS, IMPACT_TRANSLATIONS, TEAM_TRANSLATIONS, CONTACT_TRANSLATIONS, FOOTER_TRANSLATIONS, VOLUNTEER_TRANSLATIONS, DONATE_TRANSLATIONS } from '../../i18n/translations'
 import { useSiteContent } from '../../contexts/SiteContentContext'
 import CMSImageUpload from './CMSImageUpload'
+import GalleryPhotoUpload from './GalleryPhotoUpload'
 import RichTextEditor from '../cms/RichTextEditor'
 
 // ── Font / size options ───────────────────────────────────────────────────────
@@ -778,10 +779,9 @@ function GalleryAlbumsEditor({ value, onChange }) {
   const albums = React.useMemo(() => {
     try { return JSON.parse(value || '[]') } catch { return [] }
   }, [value])
-  const [expandedId, setExpandedId] = React.useState(null)
-  const [addingPhoto, setAddingPhoto] = React.useState(null)   // albumId
-  const [addingVideo, setAddingVideo] = React.useState(null)   // albumId
-  const [photoForm, setPhotoForm] = React.useState({ url: '', caption: '', alt: '' })
+  const [expandedId,       setExpandedId]       = React.useState(null)
+  const [addingUpload,     setAddingUpload]      = React.useState(null)   // albumId — batch photo/video upload
+  const [addingVideo,      setAddingVideo]       = React.useState(null)   // albumId — manual video URL entry
   const [videoForm, setVideoForm] = React.useState({ youtube_url: '', video_url: '', embed_code: '', caption: '' })
 
   const save = (next) => onChange(JSON.stringify(next, null, 2))
@@ -794,19 +794,18 @@ function GalleryAlbumsEditor({ value, onChange }) {
   }
 
   const deleteAlbum = (id) => {
-    if (!confirm('Delete this album and all its items?')) return
+    if (!confirm('Are you sure you want to delete this album and all its photos? This cannot be undone.')) return
     save(albums.filter(a => a.id !== id))
   }
 
   const updateAlbum = (id, field, val) =>
     save(albums.map(a => a.id === id ? { ...a, [field]: val } : a))
 
-  const addPhoto = (albumId) => {
-    if (!photoForm.url) return
-    const item = { id: 'item_' + Date.now(), type: 'photo', url: photoForm.url, caption: photoForm.caption, alt: photoForm.alt }
-    save(albums.map(a => a.id === albumId ? { ...a, items: [...(a.items || []), item] } : a))
-    setPhotoForm({ url: '', caption: '', alt: '' })
-    setAddingPhoto(null)
+  // Called by GalleryPhotoUpload when uploads complete — appends all items at once
+  const addPhotoBatch = (albumId, uploadedItems) => {
+    save(albums.map(a =>
+      a.id === albumId ? { ...a, items: [...(a.items || []), ...uploadedItems] } : a
+    ))
   }
 
   const addVideo = (albumId) => {
@@ -898,36 +897,24 @@ function GalleryAlbumsEditor({ value, onChange }) {
                       <p className="text-xs font-bold text-gray-600">Media Items ({(album.items || []).length})</p>
                       <div className="flex gap-2">
                         <button type="button"
-                          onClick={() => { setAddingPhoto(album.id); setAddingVideo(null) }}
+                          onClick={() => { setAddingUpload(addingUpload === album.id ? null : album.id); setAddingVideo(null) }}
                           className="flex items-center gap-1 px-2.5 py-1 border border-gray-300 rounded-lg text-xs text-gray-600 hover:bg-gray-50 transition">
-                          <Plus size={10} /> Add Photo
+                          <Plus size={10} /> Add Photos
                         </button>
                         <button type="button"
-                          onClick={() => { setAddingVideo(album.id); setAddingPhoto(null) }}
+                          onClick={() => { setAddingVideo(addingVideo === album.id ? null : album.id); setAddingUpload(null) }}
                           className="flex items-center gap-1 px-2.5 py-1 border border-[#1A3C2E] text-[#1A3C2E] rounded-lg text-xs hover:bg-[#1A3C2E]/5 transition">
                           <Plus size={10} /> Add Video
                         </button>
                       </div>
                     </div>
 
-                    {/* Add photo form */}
-                    {addingPhoto === album.id && (
-                      <div className="border border-blue-200 rounded-xl p-3 bg-blue-50 mb-3 space-y-2">
-                        <p className="text-xs font-bold text-blue-800">Add Photo</p>
-                        <CMSImageUpload label="Photo URL" value={photoForm.url} onChange={(v) => setPhotoForm(p => ({ ...p, url: v }))} />
-                        <Field label="Caption (optional)">
-                          <TInput value={photoForm.caption} onChange={(v) => setPhotoForm(p => ({ ...p, caption: v }))} placeholder="Short caption" />
-                        </Field>
-                        <Field label="Alt Text (accessibility)">
-                          <TInput value={photoForm.alt} onChange={(v) => setPhotoForm(p => ({ ...p, alt: v }))} placeholder="Describe the image" />
-                        </Field>
-                        <div className="flex gap-2 justify-end">
-                          <button type="button" onClick={() => { setAddingPhoto(null); setPhotoForm({ url: '', caption: '', alt: '' }) }}
-                            className="px-3 py-1 border border-gray-300 rounded-lg text-xs text-gray-600 hover:bg-gray-100">Cancel</button>
-                          <button type="button" onClick={() => addPhoto(album.id)}
-                            className="px-3 py-1 bg-[#1A3C2E] text-white rounded-lg text-xs font-semibold hover:bg-[#163827]">Save Photo</button>
-                        </div>
-                      </div>
+                    {/* Batch photo/video uploader */}
+                    {addingUpload === album.id && (
+                      <GalleryPhotoUpload
+                        onUploaded={(items) => addPhotoBatch(album.id, items)}
+                        onClose={() => setAddingUpload(null)}
+                      />
                     )}
 
                     {/* Add video form */}

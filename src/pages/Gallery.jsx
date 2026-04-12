@@ -210,7 +210,7 @@ function AlbumCard({ album, onClick }) {
       className="group text-left rounded-xl overflow-hidden border border-gray-200 bg-white hover:shadow-lg transition-shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-sea-green"
     >
       {/* Cover image */}
-      <div className="relative overflow-hidden bg-gray-100" style={{ aspectRatio: '4/3' }}>
+      <div className="relative overflow-hidden bg-gray-100" style={{ aspectRatio: '16/9' }}>
         {cover ? (
           <img
             src={cover}
@@ -359,7 +359,7 @@ export default function Gallery() {
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
               {filteredAlbums.map((album) => (
                 <AlbumCard
                   key={album.id}
