@@ -28,9 +28,19 @@ const {
 // ── MoMo helper: get Collections Bearer token ────────────────────────────────
 
 async function getMoMoToken() {
+  const tokenUrl = `${MTN_MOMO_BASE_URL}/collection/token/`
   const credentials = Buffer.from(`${MTN_MOMO_API_USER}:${MTN_MOMO_API_KEY}`).toString('base64')
 
-  const res = await fetch(`${MTN_MOMO_BASE_URL}/collection/token/`, {
+  console.log('[MoMo] Requesting token from:', tokenUrl)
+  console.log('[MoMo] Token request headers:', {
+    Authorization: `Basic ${credentials.slice(0, 8)}...[redacted]`,
+    'Ocp-Apim-Subscription-Key': MTN_MOMO_SUBSCRIPTION_KEY
+      ? `${MTN_MOMO_SUBSCRIPTION_KEY.slice(0, 6)}...[redacted]`
+      : 'NOT SET',
+  })
+  console.log('[MoMo] API_USER set:', !!MTN_MOMO_API_USER, '| API_KEY set:', !!MTN_MOMO_API_KEY)
+
+  const res = await fetch(tokenUrl, {
     method: 'POST',
     headers: {
       Authorization: `Basic ${credentials}`,
@@ -38,12 +48,19 @@ async function getMoMoToken() {
     },
   })
 
+  console.log('[MoMo] Token response status:', res.status, res.statusText)
+
   if (!res.ok) {
     const body = await res.text()
+    console.error('[MoMo] Token request FAILED')
+    console.error('[MoMo] Status:', res.status, res.statusText)
+    console.error('[MoMo] Response headers:', Object.fromEntries(res.headers.entries()))
+    console.error('[MoMo] Response body:', body)
     throw new Error(`MoMo token request failed (${res.status}): ${body}`)
   }
 
   const data = await res.json()
+  console.log('[MoMo] Token obtained successfully, token_type:', data.token_type, '| expires_in:', data.expires_in)
   return data.access_token
 }
 
@@ -85,7 +102,33 @@ router.post('/', donateLimiter, async (req, res, next) => {
     }
 
     // ── Initiate payment request ────────────────────────────────────────
-    const momoRes = await fetch(`${MTN_MOMO_BASE_URL}/collection/v1_0/requesttopay`, {
+    const payUrl = `${MTN_MOMO_BASE_URL}/collection/v1_0/requesttopay`
+    const requestBody = {
+      amount: String(Math.round(parsedAmount)),
+      currency,
+      externalId,
+      payer: {
+        partyIdType: 'MSISDN',
+        partyId: internationalPhone,
+      },
+      payerMessage: 'Donation to The Guard Family Foundation',
+      payeeNote: 'Guard Foundation Donation',
+    }
+    const requestHeaders = {
+      Authorization: `Bearer ${token.slice(0, 10)}...[redacted]`,
+      'X-Reference-Id': referenceId,
+      'X-Target-Environment': MTN_MOMO_TARGET_ENV || 'sandbox',
+      'Ocp-Apim-Subscription-Key': MTN_MOMO_SUBSCRIPTION_KEY
+        ? `${MTN_MOMO_SUBSCRIPTION_KEY.slice(0, 6)}...[redacted]`
+        : 'NOT SET',
+      'Content-Type': 'application/json',
+    }
+
+    console.log('[MoMo] Initiating requesttopay to:', payUrl)
+    console.log('[MoMo] Request headers:', requestHeaders)
+    console.log('[MoMo] Request body:', JSON.stringify(requestBody, null, 2))
+
+    const momoRes = await fetch(payUrl, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${token}`,
@@ -94,23 +137,23 @@ router.post('/', donateLimiter, async (req, res, next) => {
         'Ocp-Apim-Subscription-Key': MTN_MOMO_SUBSCRIPTION_KEY,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({
-        amount: String(Math.round(parsedAmount)),
-        currency,
-        externalId,
-        payer: {
-          partyIdType: 'MSISDN',
-          partyId: internationalPhone,
-        },
-        payerMessage: 'Donation to The Guard Family Foundation',
-        payeeNote: 'Guard Foundation Donation',
-      }),
+      body: JSON.stringify(requestBody),
     })
+
+    console.log('[MoMo] requesttopay response status:', momoRes.status, momoRes.statusText)
 
     // MoMo returns 202 Accepted on success (async — payment prompt is sent to phone)
     if (momoRes.status !== 202) {
-      const body = await momoRes.text()
-      console.error(`[donate] MoMo requesttopay failed (${momoRes.status}):`, body)
+      let errorBody
+      try {
+        errorBody = await momoRes.json()
+      } catch {
+        errorBody = await momoRes.text()
+      }
+      console.error('[MoMo] requesttopay FAILED')
+      console.error('[MoMo] Status:', momoRes.status, momoRes.statusText)
+      console.error('[MoMo] Response headers:', Object.fromEntries(momoRes.headers.entries()))
+      console.error('[MoMo] Response body:', JSON.stringify(errorBody, null, 2))
       return res.status(502).json({
         error: 'Payment request failed. Please check the phone number and try again.',
       })
@@ -163,20 +206,30 @@ router.get('/status/:referenceId', async (req, res, next) => {
     }
 
     // ── Query MoMo for transaction status ───────────────────────────────
-    const momoRes = await fetch(
-      `${MTN_MOMO_BASE_URL}/collection/v1_0/requesttopay/${referenceId}`,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'X-Target-Environment': MTN_MOMO_TARGET_ENV || 'sandbox',
-          'Ocp-Apim-Subscription-Key': MTN_MOMO_SUBSCRIPTION_KEY,
-        },
-      }
-    )
+    const statusUrl = `${MTN_MOMO_BASE_URL}/collection/v1_0/requesttopay/${referenceId}`
+    console.log('[MoMo/status] Checking transaction status at:', statusUrl)
+
+    const momoRes = await fetch(statusUrl, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'X-Target-Environment': MTN_MOMO_TARGET_ENV || 'sandbox',
+        'Ocp-Apim-Subscription-Key': MTN_MOMO_SUBSCRIPTION_KEY,
+      },
+    })
+
+    console.log('[MoMo/status] Response status:', momoRes.status, momoRes.statusText)
 
     if (!momoRes.ok) {
-      const body = await momoRes.text()
-      console.error(`[donate/status] MoMo status check failed (${momoRes.status}):`, body)
+      let errorBody
+      try {
+        errorBody = await momoRes.json()
+      } catch {
+        errorBody = await momoRes.text()
+      }
+      console.error('[MoMo/status] Status check FAILED')
+      console.error('[MoMo/status] Status:', momoRes.status, momoRes.statusText)
+      console.error('[MoMo/status] Response headers:', Object.fromEntries(momoRes.headers.entries()))
+      console.error('[MoMo/status] Response body:', JSON.stringify(errorBody, null, 2))
       return res.status(502).json({ error: 'Could not retrieve payment status' })
     }
 
