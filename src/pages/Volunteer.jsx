@@ -8,7 +8,6 @@ import { useCMS } from '../hooks/useCMS'
 import { useFeatureFlags } from '../hooks/useFeatureFlags'
 import { useSEO } from '../hooks/useSEO'
 
-const FORMSPREE_ID = import.meta.env.VITE_FORMSPREE_VOLUNTEER
 
 export default function Volunteer() {
   useSEO('Volunteer | Guard Family Foundation', 'Volunteer with the Guard Family Foundation in Rwanda. Apply to support displaced youth through mentorship, teaching, and community work.')
@@ -64,21 +63,25 @@ export default function Volunteer() {
     e.preventDefault()
     setLoading(true)
     setError(null)
+    const url = `https://formspree.io/f/${import.meta.env.VITE_FORMSPREE_VOLUNTEER}`
+    console.log('[Volunteer] Submitting to:', url)
     try {
-      const res = await fetch(`https://formspree.io/f/${FORMSPREE_ID}`, {
+      const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify(formData),
       })
       const data = await res.json()
+      console.log('[Volunteer] Formspree response:', res.status, data)
       if (res.ok) {
         setSubmitted(true)
         setFormData({ name: '', email: '', role: '', availability: '', motivation: '', profile_picture_url: '' })
         setTimeout(() => setSubmitted(false), 7000)
       } else {
-        setError(data.error || t.errorGeneral)
+        setError(data.errors?.[0]?.message || data.error || t.errorGeneral)
       }
-    } catch {
+    } catch (err) {
+      console.error('[Volunteer] Fetch error:', err)
       setError(t.errorNetwork)
     } finally {
       setLoading(false)

@@ -4,8 +4,6 @@ import { LanguageContext } from '../contexts/LanguageContext'
 import { CONTACT_TRANSLATIONS } from '../i18n/translations'
 import { useCMS } from '../hooks/useCMS'
 
-const FORMSPREE_ID = import.meta.env.VITE_FORMSPREE_CONTACT
-
 export default function Contact() {
   const { language } = useContext(LanguageContext)
   const t = CONTACT_TRANSLATIONS[language] || CONTACT_TRANSLATIONS.EN
@@ -40,21 +38,25 @@ export default function Contact() {
     e.preventDefault()
     setFormLoading(true)
     setError(null)
+    const url = `https://formspree.io/f/${import.meta.env.VITE_FORMSPREE_CONTACT}`
+    console.log('[Contact] Submitting to:', url)
     try {
-      const response = await fetch(`https://formspree.io/f/${FORMSPREE_ID}`, {
+      const response = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify(formData),
       })
       const data = await response.json()
+      console.log('[Contact] Formspree response:', response.status, data)
       if (response.ok) {
         setSubmitted(true)
         setFormData({ firstName: '', lastName: '', email: '', reason: '', message: '' })
         setTimeout(() => setSubmitted(false), 5000)
       } else {
-        setError(data.error || 'Something went wrong. Please try again.')
+        setError(data.errors?.[0]?.message || data.error || 'Something went wrong. Please try again.')
       }
-    } catch {
+    } catch (err) {
+      console.error('[Contact] Fetch error:', err)
       setError('Could not reach the server. Please check your connection.')
     } finally {
       setFormLoading(false)

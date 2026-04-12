@@ -3,7 +3,6 @@ import { Send, CheckCircle } from 'lucide-react'
 import { useCMS } from '../hooks/useCMS'
 import { useSEO } from '../hooks/useSEO'
 
-const FORMSPREE_ID = import.meta.env.VITE_FORMSPREE_SUGGEST
 const CATEGORIES = ['Suggestion', 'Question', 'Report Issue', 'Partnership', 'Other']
 
 export default function SuggestPage() {
@@ -31,20 +30,24 @@ export default function SuggestPage() {
     e.preventDefault()
     setIsSubmitting(true)
     setError(null)
+    const url = `https://formspree.io/f/${import.meta.env.VITE_FORMSPREE_SUGGEST}`
+    console.log('[Suggest] Submitting to:', url)
     try {
-      const res = await fetch(`https://formspree.io/f/${FORMSPREE_ID}`, {
+      const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify(formData),
       })
       const data = await res.json()
+      console.log('[Suggest] Formspree response:', res.status, data)
       if (res.ok) {
         setFormData({ name: '', email: '', subject: '', message: '', category: 'Suggestion' })
         setIsSubmitted(true)
       } else {
-        setError(data.error || 'There was an error submitting your suggestion. Please try again.')
+        setError(data.errors?.[0]?.message || data.error || 'There was an error submitting your suggestion. Please try again.')
       }
-    } catch {
+    } catch (err) {
+      console.error('[Suggest] Fetch error:', err)
       setError('Could not reach the server. Please check your connection and try again.')
     } finally {
       setIsSubmitting(false)
