@@ -35,7 +35,9 @@
       "Bash(head -20 grep -n \"useCMS\\\\|cms?\\\\\\\\.\" /c/Users/HP1/Downloads/the_guard_family/src/pages/Library.jsx)",
       "Bash(head -20 grep -n \"useCMS\\\\|cms?\\\\\\\\.\" /c/Users/HP1/Downloads/the_guard_family/src/pages/Opportunities.jsx)",
       "Bash(head -20 grep -n \"useCMS\\\\|cms?\\\\\\\\.\" /c/Users/HP1/Downloads/the_guard_family/src/pages/SuggestPage.jsx)",
-      "Bash(head -20 grep -n \"useCMS\\\\|cms?\\\\\\\\.\" /c/Users/HP1/Downloads/the_guard_family/src/pages/Newsletter.jsx)"
+      "Bash(head -20 grep -n \"useCMS\\\\|cms?\\\\\\\\.\" /c/Users/HP1/Downloads/the_guard_family/src/pages/Newsletter.jsx)",
+      "Bash(git push:*)",
+      "Bash(git:*)"
     ]
   }
 }
