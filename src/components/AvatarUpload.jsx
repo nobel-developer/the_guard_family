@@ -13,7 +13,7 @@ import { useState, useRef } from 'react'
 import { supabase } from '../lib/supabase'
 import { Camera, Loader2, CheckCircle, AlertCircle } from 'lucide-react'
 
-const MAX_BYTES = 2 * 1024 * 1024 // 2 MB
+const MAX_BYTES = 10 * 1024 * 1024 // 10 MB
 const ACCEPT    = 'image/jpeg,image/png,image/webp'
 
 export default function AvatarUpload({ bucket, path = '', value, onChange, label = 'Profile Picture', size = 80, initials = '?' }) {
@@ -33,7 +33,7 @@ export default function AvatarUpload({ bucket, path = '', value, onChange, label
     }
     // Validate size
     if (file.size > MAX_BYTES) {
-      setErrMsg('Image must be under 2 MB.')
+      setErrMsg('Image must be under 10 MB.')
       setStatus('error')
       return
     }
@@ -118,7 +118,7 @@ export default function AvatarUpload({ bucket, path = '', value, onChange, label
       </div>
 
       <p className="text-[10px] text-gray-400 text-center leading-tight">
-        Click or drag to upload<br />JPG · PNG · WebP · max 2 MB
+        Click or drag to upload<br />JPG · PNG · WebP · max 10 MB
       </p>
 
       {status === 'error' && (
