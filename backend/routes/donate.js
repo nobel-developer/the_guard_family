@@ -25,7 +25,8 @@ const MOMO_BASE_URL =
     ? 'https://proxy.momoapi.mtn.com'
     : 'https://sandbox.momodeveloper.mtn.com')
 
-const MOMO_CURRENCY = process.env.MOMO_CURRENCY || 'RWF'
+// Sandbox requires EUR; production uses RWF. MOMO_CURRENCY env var overrides both.
+const MOMO_CURRENCY = process.env.MOMO_CURRENCY || (MOMO_ENVIRONMENT === 'production' ? 'RWF' : 'EUR')
 
 // ── Startup diagnostics ──────────────────────────────────────────────────────
 function maskSecret(val) {
