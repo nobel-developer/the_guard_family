@@ -2,8 +2,7 @@ import React, { useState } from 'react'
 import { Send, CheckCircle } from 'lucide-react'
 import { useCMS } from '../hooks/useCMS'
 
-const STORAGE_KEY = 'public_suggestions'
-
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3001'
 const CATEGORIES = ['Suggestion', 'Question', 'Report Issue', 'Partnership', 'Other']
 
 export default function SuggestPage() {
@@ -31,18 +30,20 @@ export default function SuggestPage() {
     setIsSubmitting(true)
     setError(null)
     try {
-      const existing = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')
-      existing.unshift({
-        id: Date.now(),
-        ...formData,
-        timestamp: new Date().toISOString(),
-        status: 'pending',
+      const res = await fetch(`${API_BASE}/api/suggest`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
       })
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(existing))
-      setFormData({ name: '', email: '', subject: '', message: '', category: 'Suggestion' })
-      setIsSubmitted(true)
+      const data = await res.json()
+      if (res.ok && data.success) {
+        setFormData({ name: '', email: '', subject: '', message: '', category: 'Suggestion' })
+        setIsSubmitted(true)
+      } else {
+        setError(data.error || 'There was an error submitting your suggestion. Please try again.')
+      }
     } catch {
-      setError('There was an error submitting your suggestion. Please try again.')
+      setError('Could not reach the server. Please check your connection and try again.')
     } finally {
       setIsSubmitting(false)
     }

@@ -12,7 +12,7 @@ const FEATURE_FLAGS_KEY = 'gff_feature_flags'
 
 // ── Stat sources for the dashboard overview cards ─────────────────────────────
 const STAT_SOURCES = [
-  { key: 'contacts',      table: 'contacts',               label: 'Contacts',    color: '#1A3C2E' },
+  { key: 'contacts',      table: 'contact_submissions',    label: 'Contacts',    color: '#1A3C2E' },
   { key: 'volunteers',    table: 'volunteers',              label: 'Volunteers',  color: '#cc60c8' },
   { key: 'newsletter',    table: 'newsletter_subscribers', label: 'Subscribers', color: '#1A3C2E' },
   { key: 'donations',     table: 'donations',              label: 'Donations',   color: '#cc60c8' },
@@ -22,7 +22,7 @@ const STAT_SOURCES = [
 
 // ── Submission tabs config ────────────────────────────────────────────────────
 const SUBMISSION_TABS = [
-  { key: 'contacts',      label: 'Contacts',      table: 'contacts',               orderCol: 'created_at', columns: ['Name', 'Email', 'Reason', 'Message', 'Date'] },
+  { key: 'contacts',      label: 'Contacts',      table: 'contact_submissions',    orderCol: 'created_at', columns: ['Name', 'Email', 'Reason', 'Message', 'Date'] },
   { key: 'volunteers',    label: 'Volunteers',     table: 'volunteers',              orderCol: 'created_at', columns: ['Photo', 'Name', 'Email', 'Role', 'Availability', 'Motivation', 'Date'] },
   { key: 'newsletter',    label: 'Newsletter',     table: 'newsletter_subscribers', orderCol: 'created_at', columns: ['Email', 'Active', 'Date'] },
   { key: 'donations',     label: 'Donations',      table: 'donations',              orderCol: 'created_at', columns: ['Reference ID', 'Donor', 'Amount', 'Status', 'Date'] },
@@ -674,7 +674,6 @@ export default function Admin() {
   const [showPassword, setShowPassword] = useState(false)
   const [personalEmail, setPersonalEmail] = useState('')
   const [otp, setOtp]             = useState('')
-  const [otpPhoneLast4, setOtpPhoneLast4] = useState('')
   const [loginError, setLoginError] = useState('')
   const [loginLoading, setLoginLoading] = useState(false)
 
@@ -700,7 +699,6 @@ export default function Admin() {
       if (data.needsRegistration) {
         setStep('register')
       } else {
-        setOtpPhoneLast4(data.phoneLast4 || '')
         setStep('otp')
       }
     } catch (err) {
@@ -722,7 +720,6 @@ export default function Admin() {
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || 'Registration failed')
-      setOtpPhoneLast4(data.phoneLast4 || '')
       setStep('otp')
     } catch (err) {
       setLoginError(err.message || 'Network error. Is the backend server running?')
@@ -818,10 +815,7 @@ export default function Admin() {
           {step === 'otp' && (
             <form onSubmit={handleOtp} className="space-y-4">
               <p className="text-sm text-gray-600 bg-blue-50 border border-blue-200 rounded-lg px-3 py-2">
-                {otpPhoneLast4
-                  ? <>A 6-digit code was sent to your email and phone number ending in <strong>{otpPhoneLast4}</strong>.</>
-                  : 'A 6-digit code was sent to your registered email.'
-                }
+                A 6-digit code was sent to your email.
               </p>
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-1">One-Time Code</label>

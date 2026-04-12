@@ -1056,7 +1056,6 @@ export default function SuperAdmin() {
   const [otpError, setOtpError]     = useState('')
   const [otpLoading, setOtpLoading] = useState(false)
   const [resendTimer, setResendTimer] = useState(0)
-  const [otpPhoneLast4, setOtpPhoneLast4] = useState('')
 
   // Registration step
   const [personalEmail, setPersonalEmail] = useState('')
@@ -1101,7 +1100,6 @@ export default function SuperAdmin() {
         setStep('register')
       } else if (data.success) {
         setOtpSentTo(data.sentTo || '')
-        setOtpPhoneLast4(data.phoneLast4 || '')
         setStep('otp')
         setResendTimer(60)
       }
@@ -1130,7 +1128,6 @@ export default function SuperAdmin() {
       }
       if (data.success) {
         setOtpSentTo(data.sentTo || personalEmail)
-        setOtpPhoneLast4(data.phoneLast4 || '')
         setStep('otp')
         setResendTimer(60)
       }
@@ -1180,7 +1177,6 @@ export default function SuperAdmin() {
       const data = await res.json()
       if (res.ok && data.success) {
         setOtpSentTo(data.sentTo || otpSentTo)
-        setOtpPhoneLast4(data.phoneLast4 || otpPhoneLast4)
         setResendTimer(60)
       } else {
         setOtpError(data.error || 'Failed to resend code.')
@@ -1311,10 +1307,8 @@ export default function SuperAdmin() {
           {step === 'otp' && (
             <form onSubmit={handleOtpVerify} className="rounded-2xl p-8 space-y-5" style={{ backgroundColor: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)' }}>
               <p className="text-sm" style={{ color: '#8A9BC0' }}>
-                {otpPhoneLast4
-                  ? <>A 6-digit code was sent to your email and phone number ending in <strong style={{ color: 'white' }}>{otpPhoneLast4}</strong>.</>
-                  : <>A 6-digit code was sent to <strong style={{ color: 'white' }}>{otpSentTo || 'your registered email'}</strong>.</>
-                }
+                A 6-digit code was sent to{' '}
+                <strong style={{ color: 'white' }}>{otpSentTo || 'your registered email'}</strong>.
               </p>
               <div>
                 <FieldLabel><span style={{ color: '#8A9BC0' }}>Verification Code</span></FieldLabel>

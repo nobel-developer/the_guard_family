@@ -36,7 +36,7 @@ router.post('/', contactLimiter, async (req, res, next) => {
 
     // ── Save to Supabase ──────────────────────────────────────────────────
     const { error: dbError } = await supabase
-      .from('contacts')
+      .from('contact_submissions')
       .insert({
         first_name: sanitise(firstName, 100),
         last_name: sanitise(lastName, 100),

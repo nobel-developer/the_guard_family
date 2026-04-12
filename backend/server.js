@@ -4,6 +4,7 @@ const express = require('express')
 const cors = require('cors')
 
 const contactRoute = require('./routes/contact')
+const suggestRoute = require('./routes/suggest')
 const volunteerRoute = require('./routes/volunteer')
 const newsletterRoute = require('./routes/newsletter')
 const donateRoute = require('./routes/donate')
@@ -49,6 +50,7 @@ app.use(express.json({ limit: '10kb' }))
 // ── Routes ──────────────────────────────────────────────────────────────────
 
 app.use('/api/contact', contactRoute)
+app.use('/api/suggest', suggestRoute)
 app.use('/api/volunteer', volunteerRoute)
 app.use('/api/newsletter', newsletterRoute)
 app.use('/api/donate', donateRoute)

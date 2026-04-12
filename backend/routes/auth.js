@@ -12,7 +12,6 @@ const express  = require('express')
 const router   = express.Router()
 const resend   = require('../config/resend')
 const supabase = require('../config/supabase')
-const { sendSMS } = require('../utils/sms')
 
 // ── Hardcoded admin credentials (never change these) ─────────────────────────
 
@@ -58,7 +57,7 @@ function maskEmail(email) {
 
 // ── Send OTP email (+ optional SMS) via Resend + Twilio ───────────────────────
 
-async function sendOtpEmail(loginEmail, targetEmail, phone, res) {
+async function sendOtpEmail(loginEmail, targetEmail, res) {
   const code      = generateOTP()
   const expiresAt = Date.now() + 10 * 60 * 1000   // 10 minutes
 
@@ -80,9 +79,6 @@ async function sendOtpEmail(loginEmail, targetEmail, phone, res) {
     console.error('[OTP] ERROR: RESEND_FROM_EMAIL is not set in .env')
     return res.status(500).json({ error: 'Email sender not configured. Set RESEND_FROM_EMAIL in backend/.env' })
   }
-
-  // Derive last-4 digits of phone for the frontend message (never expose full number)
-  const phoneLast4 = phone ? String(phone).replace(/\D/g, '').slice(-4) : null
 
   try {
     const result = await resend.emails.send({
@@ -114,14 +110,6 @@ async function sendOtpEmail(loginEmail, targetEmail, phone, res) {
 
     console.log('[OTP] Resend result:', JSON.stringify(result))
 
-    // Also send via SMS if phone number is available
-    if (phone) {
-      await sendSMS(
-        phone,
-        `Your Guard Family Foundation login code is: ${code}. Valid for 10 minutes. Do not share this code.`
-      )
-    }
-
     // Resend SDK v2 returns { data: { id }, error: null } on success
     if (result.error) {
       console.error('[OTP] Resend returned error:', JSON.stringify(result.error))
@@ -131,9 +119,7 @@ async function sendOtpEmail(loginEmail, targetEmail, phone, res) {
     }
 
     console.log('[OTP] Email sent successfully. Resend ID:', result.data?.id)
-    const payload = { success: true, sentTo: maskEmail(targetEmail) }
-    if (phoneLast4) payload.phoneLast4 = phoneLast4
-    return res.json(payload)
+    return res.json({ success: true, sentTo: maskEmail(targetEmail) })
   } catch (err) {
     console.error('[OTP] Exception while sending email:', err?.message || err)
     return res.status(500).json({ error: 'Failed to send verification email. Please try again.' })
@@ -183,8 +169,8 @@ router.post('/send-otp', async (req, res) => {
     return res.json({ success: true, needsRegistration: true })
   }
 
-  // Send OTP to their registered personal email (+ SMS if phone_number saved)
-  return sendOtpEmail(email, adminRecord.personal_email, adminRecord.phone_number || null, res)
+  // Send OTP to their registered personal email
+  return sendOtpEmail(email, adminRecord.personal_email, res)
 })
 
 // ── POST /api/auth/register-contact ───────────────────────────────────────────
@@ -229,7 +215,7 @@ router.post('/register-contact', async (req, res) => {
   }
 
   console.log('[OTP] Registered personal email for:', email, '→', cleanEmail)
-  return sendOtpEmail(email, cleanEmail, phoneNumber?.trim() || null, res)
+  return sendOtpEmail(email, cleanEmail, res)
 })
 
 // ── POST /api/auth/verify-otp ─────────────────────────────────────────────────
