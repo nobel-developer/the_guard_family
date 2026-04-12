@@ -557,7 +557,7 @@ function ProjectsEditor({ value, onChange }) {
 // ── Section card wrapper ──────────────────────────────────────────────────────
 function SectionCard({ title, previewPath, lastUpdated, saving, onSave, children }) {
   const handlePreview = () => {
-    window.open(`http://localhost:3000${previewPath}?preview=${Date.now()}`, '_blank')
+    window.open(`${import.meta.env.VITE_APP_URL || 'https://the-guard-family.vercel.app'}${previewPath}?preview=${Date.now()}`, '_blank')
   }
   return (
     <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden mb-5">
@@ -1612,7 +1612,7 @@ export default function CMSContent({ activeTab = 'site', onTabChange, permission
             {tabMeta.previewPath && (
               <button
                 onClick={() => {
-                  window.open(`http://localhost:3000${tabMeta.previewPath}?preview=${Date.now()}`, '_blank')
+                  window.open(`${import.meta.env.VITE_APP_URL || 'https://the-guard-family.vercel.app'}${tabMeta.previewPath}?preview=${Date.now()}`, '_blank')
                 }}
                 className="flex items-center gap-1.5 px-3 py-1.5 border border-gray-300 rounded-lg text-xs text-gray-600 hover:bg-gray-100 transition"
               >
