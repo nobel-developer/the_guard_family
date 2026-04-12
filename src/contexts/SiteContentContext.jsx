@@ -169,9 +169,35 @@ export function SiteContentProvider({ children }) {
     [content]
   )
 
-  // Save a single item
+  // Save a single item — tries backend (service-role key) first, falls back to anon client
   const saveItem = useCallback(async (section, key, value, type = 'text') => {
     console.log('[CMS] Saving:', section, key, value)
+    const cmsToken = localStorage.getItem('gff_cms_token')
+    if (cmsToken) {
+      try {
+        const res = await fetch(`${API_BASE}/api/cms/content`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'x-cms-token': cmsToken },
+          body: JSON.stringify({ section, key, value: String(value ?? ''), type }),
+        })
+        if (res.ok) {
+          const result = await res.json()
+          console.log('[CMS] saveItem success via backend:', result)
+          setContent((prev) => {
+            const next = { ...prev, [section]: { ...(prev[section] || {}), [key]: value } }
+            applyGlobalStyles(next)
+            return next
+          })
+          setLastUpdated(new Date())
+          return result
+        }
+        const errData = await res.json().catch(() => ({}))
+        throw new Error(errData.error || `HTTP ${res.status}`)
+      } catch (backendErr) {
+        console.warn('[CMS] Backend saveItem failed, falling back to Supabase direct:', backendErr.message)
+      }
+    }
+
     const { data, error } = await supabase
       .from('site_content')
       .upsert(
@@ -185,7 +211,7 @@ export function SiteContentProvider({ children }) {
       throw new Error(error.message)
     }
 
-    console.log('[CMS] saveItem success:', data)
+    console.log('[CMS] saveItem success via Supabase direct:', data)
     setContent((prev) => {
       const next = { ...prev, [section]: { ...(prev[section] || {}), [key]: value } }
       applyGlobalStyles(next)
@@ -195,7 +221,7 @@ export function SiteContentProvider({ children }) {
     return data
   }, [applyGlobalStyles])
 
-  // Save many items at once
+  // Save many items at once — tries backend (service-role key) first, falls back to anon client
   const saveBulk = useCallback(async (items) => {
     const now = new Date().toISOString()
     const rows = items.map((item) => ({
@@ -207,6 +233,40 @@ export function SiteContentProvider({ children }) {
     }))
 
     console.log('[CMS] saveBulk:', rows.length, 'items')
+
+    // Try backend first — uses service-role key so saves work regardless of RLS
+    // configuration. The gff_cms_token is set in localStorage when the super-admin
+    // or admin logs in.
+    const cmsToken = localStorage.getItem('gff_cms_token')
+    if (cmsToken) {
+      try {
+        const res = await fetch(`${API_BASE}/api/cms/content/bulk`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'x-cms-token': cmsToken },
+          body: JSON.stringify({ items: rows }),
+        })
+        if (res.ok) {
+          const result = await res.json()
+          console.log('[CMS] saveBulk success via backend:', result?.count, 'rows saved')
+          setContent((prev) => {
+            const next = { ...prev }
+            for (const item of items) {
+              next[item.section] = { ...(next[item.section] || {}), [item.key]: item.value }
+            }
+            applyGlobalStyles(next)
+            return next
+          })
+          setLastUpdated(new Date())
+          return result
+        }
+        const errData = await res.json().catch(() => ({}))
+        throw new Error(errData.error || `HTTP ${res.status}`)
+      } catch (backendErr) {
+        console.warn('[CMS] Backend save failed, falling back to Supabase direct:', backendErr.message)
+      }
+    }
+
+    // Fallback: direct Supabase anon client (requires RLS policies to allow anon writes)
     const { data, error } = await supabase
       .from('site_content')
       .upsert(rows, { onConflict: 'section,key' })
@@ -217,9 +277,7 @@ export function SiteContentProvider({ children }) {
       throw new Error(error.message)
     }
 
-    console.log('[CMS] saveBulk success:', data?.length, 'rows saved')
-
-    // Optimistically update local state
+    console.log('[CMS] saveBulk success via Supabase direct:', data?.length, 'rows saved')
     setContent((prev) => {
       const next = { ...prev }
       for (const item of items) {
