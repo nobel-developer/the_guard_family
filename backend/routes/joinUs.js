@@ -34,8 +34,8 @@ const {
   sanitise,
 } = require('../middleware/validate')
 
-const FROM = process.env.RESEND_FROM_EMAIL
-const FOUNDATION_EMAIL = process.env.FOUNDATION_EMAIL
+const FROM = process.env.RESEND_FROM_EMAIL || 'onboarding@resend.dev'
+const FOUNDATION_EMAIL = process.env.FOUNDATION_EMAIL || 'theguardfamilyf@gmail.com'
 
 const VALID_ROLES = ['Volunteer', 'Donor', 'Partner', 'Board Member']
 

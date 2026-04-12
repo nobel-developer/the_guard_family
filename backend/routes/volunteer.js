@@ -5,8 +5,8 @@ const resend = require('../config/resend')
 const { contactLimiter } = require('../middleware/rateLimiter')
 const { requireFields, validateEmail, sanitise } = require('../middleware/validate')
 
-const FROM = process.env.RESEND_FROM_EMAIL
-const FOUNDATION_EMAIL = process.env.FOUNDATION_EMAIL
+const FROM = process.env.RESEND_FROM_EMAIL || 'onboarding@resend.dev'
+const FOUNDATION_EMAIL = process.env.FOUNDATION_EMAIL || 'theguardfamilyf@gmail.com'
 
 router.post('/', contactLimiter, async (req, res, next) => {
   try {
@@ -21,7 +21,7 @@ router.post('/', contactLimiter, async (req, res, next) => {
 
     // ── Save to Supabase ──────────────────────────────────────────────────
     const { error: dbError } = await supabase
-      .from('volunteers')
+      .from('volunteer_applications')
       .insert({
         name: sanitise(name, 150),
         email: String(email).trim().toLowerCase(),
