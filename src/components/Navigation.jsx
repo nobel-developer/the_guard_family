@@ -48,7 +48,6 @@ function buildMenuData(t, e, isEnabled) {
   const getInvolved = []
   if (isEnabled('volunteer_applications')) getInvolved.push({ label: t.volunteer, to: '/volunteer' })
   if (isEnabled('donations_page'))         getInvolved.push({ label: t.donate,    to: '/donate' })
-  if (isEnabled('join_us_form'))           getInvolved.push({ label: e.joinUs,    to: '/join' })
   if (isEnabled('opportunities_page'))     getInvolved.push({ label: e.opportunities, to: '/opportunities' })
 
   return {
