@@ -1,5 +1,6 @@
 import { useState, useContext } from 'react'
 import { Heart, Globe } from 'lucide-react'
+import { sanitize } from '../lib/sanitize'
 import { useSEO } from '../hooks/useSEO'
 import { LanguageContext } from '../contexts/LanguageContext'
 import { DONATE_TRANSLATIONS } from '../i18n/translations'
@@ -187,7 +188,7 @@ export default function Donate() {
             </div>
             <div className="flex-1 h-px bg-gray-300" />
           </div>
-          <p className="text-center text-gray-600 mb-10 max-w-xl mx-auto">{intlDescription}</p>
+          <p className="text-center text-gray-600 mb-10 max-w-xl mx-auto prose max-w-none" dangerouslySetInnerHTML={{ __html: sanitize(intlDescription) }} />
 
           {/* Card */}
           <div
@@ -234,7 +235,7 @@ export default function Donate() {
       {quote && (
         <section className="py-16 px-5 text-white" style={{ backgroundColor: quoteBgColor }}>
           <div className="max-w-3xl mx-auto text-center">
-            <blockquote className="text-2xl italic text-white/90 mb-6">{quote}</blockquote>
+            <blockquote className="text-2xl italic text-white/90 mb-6 prose max-w-none" dangerouslySetInnerHTML={{ __html: sanitize(quote) }} />
             <footer className="text-xs font-mono tracking-wider text-sea-green-lt">
               {quoteAttribution}
             </footer>

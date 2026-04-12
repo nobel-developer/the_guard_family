@@ -1,4 +1,5 @@
 import { useState, useContext } from 'react'
+import { sanitize } from '../lib/sanitize'
 import { Users, Heart, Briefcase, Star, Send } from 'lucide-react'
 import { LanguageContext } from '../contexts/LanguageContext'
 import { JOINUS_TRANSLATIONS } from '../i18n/translations'
@@ -150,9 +151,8 @@ export default function JoinUs() {
                 ))}
               </h1>
 
-              <p className="text-lg text-gray-700 mb-10 leading-relaxed opacity-0 animate-[slideIn_0.8s_ease-out_0.5s_forwards]">
-                {pageDesc}
-              </p>
+              <p className="text-lg text-gray-700 mb-10 leading-relaxed opacity-0 animate-[slideIn_0.8s_ease-out_0.5s_forwards] prose max-w-none"
+                dangerouslySetInnerHTML={{ __html: sanitize(pageDesc) }} />
 
               {/* Role cards */}
               <ul
@@ -172,7 +172,7 @@ export default function JoinUs() {
                       }
                       <div>
                         <p className="font-bold text-gray-900 text-sm">{role.label}</p>
-                        <p className="text-sm text-gray-600 mt-0.5">{role.description}</p>
+                        <p className="text-sm text-gray-600 mt-0.5 prose max-w-none" dangerouslySetInnerHTML={{ __html: sanitize(role.description) }} />
                       </div>
                     </li>
                   )

@@ -1,4 +1,5 @@
 import { useState, useContext } from 'react'
+import { sanitize } from '../lib/sanitize'
 import GetInvolved from '../components/GetInvolved'
 import { CheckCircle, Send } from 'lucide-react'
 import { LanguageContext } from '../contexts/LanguageContext'
@@ -106,7 +107,7 @@ export default function Volunteer() {
             <h2 className="text-4xl font-bold mb-4">
               {rolesTitle1} <em className="italic text-orchid-dk font-light">{rolesTitle2}</em>
             </h2>
-            <p className="text-gray-700 max-w-2xl">{rolesDesc}</p>
+            <p className="text-gray-700 max-w-2xl prose max-w-none" dangerouslySetInnerHTML={{ __html: sanitize(rolesDesc) }} />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -149,7 +150,7 @@ export default function Volunteer() {
               <h3 className="text-3xl font-bold mb-3">
                 {applyTitle1} <em className="italic text-orchid-dk font-light">{applyTitle2}</em>
               </h3>
-              <p className="text-gray-700 mb-8">{applyDesc}</p>
+              <p className="text-gray-700 mb-8 prose max-w-none" dangerouslySetInnerHTML={{ __html: sanitize(applyDesc) }} />
 
               <form onSubmit={handleSubmit} className="bg-white p-8 rounded-lg border border-gray-300">
 

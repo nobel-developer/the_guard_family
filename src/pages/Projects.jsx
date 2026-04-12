@@ -1,5 +1,6 @@
 import { useContext } from 'react'
 import { ArrowRight } from 'lucide-react'
+import { sanitize } from '../lib/sanitize'
 import { LanguageContext } from '../contexts/LanguageContext'
 import { PROJECTS_TRANSLATIONS } from '../i18n/translations'
 import { useCMS } from '../hooks/useCMS'
@@ -67,7 +68,7 @@ export default function Projects() {
               <h1 className="text-5xl font-bold">
                 {title1} <em className="italic text-orchid-dk font-light">{title2}</em>
               </h1>
-              <p className="text-lg text-gray-700">{description}</p>
+              <p className="text-lg text-gray-700 prose max-w-none" dangerouslySetInnerHTML={{ __html: sanitize(description) }} />
             </div>
           </div>
 
@@ -92,7 +93,7 @@ export default function Projects() {
           <h2 className="text-3xl font-bold mb-4">
             {ctaTitle1} <em className="italic text-orchid-dk font-light">{ctaTitle2}</em> {ctaTitle3}
           </h2>
-          <p className="text-gray-700 mb-8">{ctaDesc}</p>
+          <p className="text-gray-700 mb-8 prose max-w-none" dangerouslySetInnerHTML={{ __html: sanitize(ctaDesc) }} />
           <div className="flex gap-4 justify-center flex-wrap">
             <a href="/donate" className="inline-flex items-center gap-2 px-7 py-3 bg-sea-green text-white rounded-full font-bold text-sm hover:bg-sea-green-lt transition">
               {ctaDonate} <ArrowRight size={16} />

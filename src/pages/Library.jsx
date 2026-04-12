@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useId } from 'react'
+import { sanitize } from '../lib/sanitize'
 import { BookOpen, FileText, Lightbulb, Microscope, Scroll, Landmark, Download, ExternalLink, Search, X } from 'lucide-react'
 import { useFeatureFlags } from '../hooks/useFeatureFlags'
 import { useCMS } from '../hooks/useCMS'
@@ -290,7 +291,7 @@ export default function Library() {
               <span className="text-xs font-mono tracking-wider text-sea-green">{sectionEye}</span>
             </div>
             <h1 id="library-heading" className="text-5xl font-bold text-gray-900 mb-4">{pageTitle}</h1>
-            <p className="text-lg text-gray-600 max-w-2xl">{pageDesc}</p>
+            <p className="text-lg text-gray-600 max-w-2xl prose max-w-none" dangerouslySetInnerHTML={{ __html: sanitize(pageDesc) }} />
           </div>
 
           {/* ── Search + filters ─────────────────────────────────────────────── */}

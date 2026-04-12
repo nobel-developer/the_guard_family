@@ -21,6 +21,19 @@ const FONTS = [
   'Trebuchet MS','Verdana',
 ]
 
+// Google Fonts that need to be loaded (system fonts are excluded)
+const GOOGLE_FONTS = ['Inter','Lato','Merriweather','Montserrat','Open Sans','Oswald','Poppins','Raleway','Roboto']
+
+function injectEditorFonts() {
+  if (document.getElementById('cms-rte-gf')) return
+  const families = GOOGLE_FONTS.map((f) => encodeURIComponent(f) + ':wght@400;700').join('&family=')
+  const link = document.createElement('link')
+  link.id  = 'cms-rte-gf'
+  link.rel = 'stylesheet'
+  link.href = `https://fonts.googleapis.com/css2?family=${families}&display=swap`
+  document.head.appendChild(link)
+}
+
 const SIZES = [9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30]
 
 const PRESET_COLORS = [
@@ -236,6 +249,9 @@ export default function RichTextEditor({
 }) {
   const editorRef = useRef(null)
   const computedMin = minHeight || (rows * 24 + 42)
+
+  // Load Google Fonts for the editor once
+  useEffect(() => { injectEditorFonts() }, [])
 
   // Sync external value → DOM without clobbering the cursor while typing
   useEffect(() => {

@@ -1,5 +1,6 @@
 import React, { useState, useContext } from 'react'
 import { ChevronDown, ChevronUp, HelpCircle } from 'lucide-react'
+import { sanitize } from '../lib/sanitize'
 import { LanguageContext } from '../contexts/LanguageContext'
 import { FAQ_TRANSLATIONS } from '../i18n/translations'
 import { useCMS } from '../hooks/useCMS'
@@ -120,7 +121,7 @@ export default function FAQ() {
             <h1 className="text-4xl font-bold mb-6">
               {title1} <em className="italic text-orchid-dk font-light">{title2}</em>
             </h1>
-            <p className="text-lg text-gray-700 leading-relaxed mb-8">{description}</p>
+            <p className="text-lg text-gray-700 leading-relaxed mb-8 prose max-w-none" dangerouslySetInnerHTML={{ __html: sanitize(description) }} />
             <div className="bg-sea-green/10 border border-sea-green/20 rounded-lg p-6">
               <p className="text-sm text-gray-600">
                 <strong>{contactTitle}:</strong> {contactInfo}

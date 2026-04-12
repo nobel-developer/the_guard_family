@@ -1,4 +1,5 @@
 import { useContext } from 'react'
+import { sanitize } from '../lib/sanitize'
 import { LanguageContext } from '../contexts/LanguageContext'
 import { PROGRAMS_TRANSLATIONS } from '../i18n/translations'
 import { useFadeIn } from '../hooks/useFadeIn'
@@ -59,7 +60,7 @@ export default function Programs() {
               {title1} <em className="italic text-orchid-dk font-light">{title2}</em>
             </h2>
           </div>
-          <p className="text-gray-700 text-lg">{description}</p>
+          <p className="text-gray-700 text-lg prose max-w-none" dangerouslySetInnerHTML={{ __html: sanitize(description) }} />
         </div>
 
         {/* Programs Grid */}

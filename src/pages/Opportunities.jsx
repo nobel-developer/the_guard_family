@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react'
 import { ExternalLink } from 'lucide-react'
+import { sanitize } from '../lib/sanitize'
 import { useCMS } from '../hooks/useCMS'
 import { useSEO } from '../hooks/useSEO'
 
@@ -150,9 +151,8 @@ function OpportunityCard({ item }) {
       </p>
 
       {/* Description — max 2 lines */}
-      <p className="text-sm text-gray-600 leading-relaxed flex-1 mb-5 line-clamp-2">
-        {item.description}
-      </p>
+      <p className="text-sm text-gray-600 leading-relaxed flex-1 mb-5 line-clamp-2 prose max-w-none"
+        dangerouslySetInnerHTML={{ __html: sanitize(item.description) }} />
 
       {/* Apply button */}
       {item.apply_link ? (

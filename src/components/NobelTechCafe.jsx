@@ -1,5 +1,6 @@
 import { useContext } from 'react'
 import { Code, Globe, Rocket, BookOpen } from 'lucide-react'
+import { sanitize } from '../lib/sanitize'
 import { LanguageContext } from '../contexts/LanguageContext'
 import { NOBEL_TECH_CAFE_TRANSLATIONS } from '../i18n/translations'
 import { useFadeIn } from '../hooks/useFadeIn'
@@ -71,9 +72,9 @@ export default function NobelTechCafe() {
 
             {/* Description */}
             <div className="space-y-4 mb-8">
-              <p className="text-gray-700 leading-relaxed">{description1}</p>
-              <p className="text-gray-700 leading-relaxed">{description2}</p>
-              <p className="text-gray-700 leading-relaxed">{description3}</p>
+              <p className="text-gray-700 leading-relaxed prose max-w-none" dangerouslySetInnerHTML={{ __html: sanitize(description1) }} />
+              <p className="text-gray-700 leading-relaxed prose max-w-none" dangerouslySetInnerHTML={{ __html: sanitize(description2) }} />
+              <p className="text-gray-700 leading-relaxed prose max-w-none" dangerouslySetInnerHTML={{ __html: sanitize(description3) }} />
             </div>
 
             {/* Features Grid */}

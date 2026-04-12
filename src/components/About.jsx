@@ -1,5 +1,6 @@
 import { useContext } from 'react'
 import { Shield, Sprout, Users, ArrowRight } from 'lucide-react'
+import { sanitize } from '../lib/sanitize'
 import { LanguageContext } from '../contexts/LanguageContext'
 import { ABOUT_TRANSLATIONS } from '../i18n/translations'
 import { useFadeIn } from '../hooks/useFadeIn'
@@ -171,7 +172,7 @@ export default function About() {
                   <div className="absolute -left-[2.65rem] top-1 w-4 h-4 rounded-full bg-sea-green border-4 border-white shadow" />
                   <span className="text-xs font-mono tracking-wider text-sea-green mb-1 block">{item.year}</span>
                   <h4 className="font-bold text-gray-900 mb-1">{item.title}</h4>
-                  {item.description && <p className="text-sm text-gray-600 leading-relaxed">{item.description}</p>}
+                  {item.description && <p className="text-sm text-gray-600 leading-relaxed prose max-w-none" dangerouslySetInnerHTML={{ __html: sanitize(item.description) }} />}
                 </div>
               ))}
             </div>
@@ -188,7 +189,7 @@ export default function About() {
       >
         <div className="max-w-4xl mx-auto text-center">
           <h2 className="text-3xl font-bold mb-4">{ctaTitle}</h2>
-          {ctaDesc && <p className="text-gray-700 mb-8">{ctaDesc}</p>}
+          {ctaDesc && <p className="text-gray-700 mb-8 prose max-w-none" dangerouslySetInnerHTML={{ __html: sanitize(ctaDesc) }} />}
           <div className="flex gap-4 justify-center flex-wrap">
             {ctaBtn1Text && (
               <a href={ctaBtn1Link} className="inline-flex items-center gap-2 px-7 py-3 bg-sea-green text-white rounded-full font-bold text-sm hover:bg-sea-green-lt transition">

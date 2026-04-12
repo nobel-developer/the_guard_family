@@ -1,5 +1,6 @@
 import React, { useState, useContext } from 'react'
 import { ArrowRight, Briefcase, BookOpen, Award } from 'lucide-react'
+import { sanitize } from '../lib/sanitize'
 import { LanguageContext } from '../contexts/LanguageContext'
 import { SCHOLARSHIPS_TRANSLATIONS } from '../i18n/translations'
 import { useCMS } from '../hooks/useCMS'
@@ -79,7 +80,7 @@ export default function Scholarships() {
                 {title1} <em className="italic text-orchid-dk font-light">{title2}</em>
               </h1>
             </div>
-            <p className="text-lg text-gray-700">{description}</p>
+            <p className="text-lg text-gray-700 prose max-w-none" dangerouslySetInnerHTML={{ __html: sanitize(description) }} />
           </div>
 
           {/* Filter tabs */}
@@ -125,7 +126,7 @@ export default function Scholarships() {
                       </div>
                       <h3 className="font-bold text-xl text-gray-900 mb-1">{opp.title}</h3>
                       {opp.organization && <p className="text-sm text-sea-green italic mb-3">{opp.organization}</p>}
-                      {opp.description && <p className="text-gray-700 text-sm mb-3 leading-relaxed">{opp.description}</p>}
+                      {opp.description && <p className="text-gray-700 text-sm mb-3 leading-relaxed prose max-w-none" dangerouslySetInnerHTML={{ __html: sanitize(opp.description) }} />}
                       {opp.eligibility && (
                         <p className="text-xs text-gray-500">
                           <span className="font-semibold">{eligibilityLabel}</span> {opp.eligibility}
@@ -159,7 +160,7 @@ export default function Scholarships() {
           <h2 className="text-3xl font-bold mb-4">
             {ctaTitle1} <em className="italic text-orchid-dk font-light">{ctaTitle2}</em>
           </h2>
-          {ctaDesc && <p className="text-gray-700 mb-8">{ctaDesc}</p>}
+          {ctaDesc && <p className="text-gray-700 mb-8 prose max-w-none" dangerouslySetInnerHTML={{ __html: sanitize(ctaDesc) }} />}
           <a
             href={ctaBtnLink}
             className="inline-flex items-center gap-2 px-8 py-3 bg-sea-green text-white rounded-full font-bold text-sm hover:bg-sea-green-lt transition"

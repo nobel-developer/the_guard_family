@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { Send, CheckCircle } from 'lucide-react'
+import { sanitize } from '../lib/sanitize'
 import { useCMS } from '../hooks/useCMS'
 import { useSEO } from '../hooks/useSEO'
 
@@ -80,7 +81,7 @@ export default function SuggestPage() {
             </div>
             <h1 className="text-5xl font-bold text-gray-900 mb-4">{title}</h1>
             <p className="text-lg text-gray-600 max-w-2xl">{subtitle}</p>
-            {description && <p className="mt-3 text-gray-500">{description}</p>}
+            {description && <p className="mt-3 text-gray-500 prose max-w-none" dangerouslySetInnerHTML={{ __html: sanitize(description) }} />}
           </div>
 
           {isSubmitted ? (
