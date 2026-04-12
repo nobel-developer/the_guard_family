@@ -1012,14 +1012,30 @@ function PartnersManager() {
               className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </Field>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Field label="Website URL">
-              <TextInput value={form.website_url} onChange={(e) => setF('website_url', e.target.value)} placeholder="https://example.com" />
-            </Field>
-            <Field label="Logo URL">
-              <TextInput value={form.logo_url} onChange={(e) => setF('logo_url', e.target.value)} placeholder="https://... (leave blank to use default icon)" />
-            </Field>
-          </div>
+          <Field label="Website URL">
+            <TextInput value={form.website_url} onChange={(e) => setF('website_url', e.target.value)} placeholder="https://example.com" />
+          </Field>
+          <Field label="Logo">
+            <div className="flex items-start gap-4">
+              <AvatarUpload
+                bucket="partner-logos"
+                path="logos/"
+                value={form.logo_url || null}
+                onChange={(url) => setF('logo_url', url)}
+                label=""
+                size={64}
+                initials={form.name?.[0]?.toUpperCase() || '?'}
+              />
+              <div className="flex-1">
+                <p className="text-xs text-gray-500 mb-1">Click circle to upload, or paste a URL:</p>
+                <TextInput
+                  value={form.logo_url}
+                  onChange={(e) => setF('logo_url', e.target.value)}
+                  placeholder="https://... (optional)"
+                />
+              </div>
+            </div>
+          </Field>
           <div className="flex items-center gap-2">
             <input
               type="checkbox"
