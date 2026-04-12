@@ -106,7 +106,22 @@ router.post('/', donateLimiter, async (req, res, next) => {
       if (emailErr) return res.status(400).json({ error: emailErr })
     }
 
-    const internationalPhone = normalisePhone(phone)
+    // ── Phone → MSISDN ─────────────────────────────────────────────────
+    // MoMo requires 12-digit format: 2507XXXXXXXX (no + sign, no spaces).
+    //   07XXXXXXXX   →  2507XXXXXXXX  (prepend 250, drop leading 0)
+    //   +2507XXXXXXXX → 2507XXXXXXXX  (strip +)
+    //   2507XXXXXXXX  → 2507XXXXXXXX  (already correct)
+    let msisdn = normalisePhone(phone) // handles all three cases via validate middleware
+    msisdn = msisdn.replace(/\s+/g, '') // strip any stray whitespace
+    if (msisdn.startsWith('+')) msisdn = msisdn.slice(1) // belt-and-suspenders: drop leading +
+
+    console.log(`[donate] Phone normalisation: raw="${phone}" → msisdn="${msisdn}"`)
+
+    if (!/^2507\d{8}$/.test(msisdn)) {
+      console.error(`[donate] MSISDN failed format check: "${msisdn}" — expected 2507XXXXXXXX (12 digits)`)
+      return res.status(400).json({ error: 'Phone number could not be converted to a valid MSISDN. Use format: 07XXXXXXXX or +2507XXXXXXXX' })
+    }
+
     const referenceId = uuidv4()
     const externalId = uuidv4()
 
@@ -127,7 +142,7 @@ router.post('/', donateLimiter, async (req, res, next) => {
       externalId,
       payer: {
         partyIdType: 'MSISDN',
-        partyId: internationalPhone,
+        partyId: msisdn,
       },
       payerMessage: 'Donation to The Guard Family Foundation',
       payeeNote: 'Guard Foundation Donation',
@@ -179,7 +194,7 @@ router.post('/', donateLimiter, async (req, res, next) => {
       reference_id: referenceId,
       amount: parsedAmount,
       currency: MOMO_CURRENCY,
-      phone: internationalPhone,
+      phone: msisdn,
       donor_name: donorName ? sanitise(donorName, 150) : null,
       donor_email: donorEmail ? String(donorEmail).trim().toLowerCase() : null,
       status: 'pending',
