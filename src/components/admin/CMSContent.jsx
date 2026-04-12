@@ -55,6 +55,7 @@ const TAB_META = {
   faq:           { title: 'FAQ Page',         sections: ['faq'],                  previewPath: '/faq' },
   gallery:       { title: 'Gallery Page',     sections: ['gallery'],              previewPath: '/gallery' },
   suggest:       { title: 'Suggest To Us',   sections: ['suggest'],              previewPath: '/suggest' },
+  partners:      { title: 'Partners Page',    sections: ['partners'],             previewPath: '/partners' },
   typography:    { title: 'Colors & Fonts',   sections: ['global'],               previewPath: null },
   translations:  { title: 'Translations',     sections: [],                       previewPath: null },
 }
@@ -79,6 +80,7 @@ export const CMS_TABS = [
   { key: 'joinus',       icon: UserPlus,   label: 'Join Us' },
   { key: 'library',      icon: BookOpen,   label: 'Library' },
   { key: 'opportunities',icon: Briefcase,  label: 'Opportunities' },
+  { key: 'partners',    icon: Heart,      label: 'Partners Page' },
   { key: 'faq',         icon: HelpCircle,    label: 'FAQ' },
   { key: 'gallery',     icon: Camera,        label: 'Gallery' },
   { key: 'suggest',     icon: MessageSquare, label: 'Suggest To Us' },
@@ -112,7 +114,6 @@ const CMS_GROUPS = [
     icon: '📚',
     items: [
       { key: 'projects',     label: 'Projects' },
-      { key: 'scholarship',  label: 'Scholarship' },
       { key: 'newsletter',   label: 'Newsletter' },
       { key: 'gallery',      label: 'Gallery' },
       { key: 'library',      label: 'Free Library' },
@@ -125,6 +126,7 @@ const CMS_GROUPS = [
       { key: 'involved',      label: 'Volunteer & Donate' },
       { key: 'joinus',        label: 'Join Us' },
       { key: 'opportunities', label: 'Opportunities' },
+      { key: 'partners',      label: 'Partners Page' },
     ],
   },
   {
@@ -1117,6 +1119,156 @@ function LibraryManager() {
 
 // ── Opportunities Supabase CRUD ───────────────────────────────────────────────
 const OPP_TYPES = ['Scholarship', 'Job', 'Fellowship', 'Internship']
+
+// ── Partners inline manager ───────────────────────────────────────────────────
+const BLANK_PARTNER = { name: '', type: 'Technology', description: '', website_url: '', logo_url: '', is_active: true }
+const PARTNER_TYPES = ['Technology','NGO','Government','Education','Health','Finance','Media','Other']
+
+function PartnersManager() {
+  const [items, setItems]     = React.useState([])
+  const [loading, setLoading] = React.useState(true)
+  const [editItem, setEditItem] = React.useState(null)
+  const [saving, setSaving]   = React.useState(false)
+  const [msg, setMsg]         = React.useState(null)
+
+  const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
+  const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY
+  const headers = { apikey: supabaseKey, Authorization: `Bearer ${supabaseKey}`, 'Content-Type': 'application/json', Accept: 'application/json' }
+
+  const load = React.useCallback(async () => {
+    if (!supabaseUrl || !supabaseKey) { setLoading(false); return }
+    setLoading(true)
+    try {
+      const res = await fetch(`${supabaseUrl}/rest/v1/partners?select=*&order=created_at.asc`, { headers })
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      setItems(await res.json())
+    } catch (e) { setMsg({ type: 'error', text: e.message }) }
+    finally { setLoading(false) }
+  }, [supabaseUrl, supabaseKey]) // eslint-disable-line
+
+  React.useEffect(() => { load() }, [load])
+
+  const saveItem = async () => {
+    if (!editItem?.name?.trim()) { setMsg({ type: 'error', text: 'Name is required.' }); return }
+    setSaving(true)
+    try {
+      const body = JSON.stringify({
+        name:        editItem.name.trim(),
+        type:        editItem.type        || 'Technology',
+        description: editItem.description || null,
+        website_url: editItem.website_url || null,
+        logo_url:    editItem.logo_url    || null,
+        is_active:   editItem.is_active   !== false,
+      })
+      let res
+      if (editItem.id) {
+        res = await fetch(`${supabaseUrl}/rest/v1/partners?id=eq.${editItem.id}`, { method: 'PATCH', headers: { ...headers, Prefer: 'return=minimal' }, body })
+      } else {
+        res = await fetch(`${supabaseUrl}/rest/v1/partners`, { method: 'POST', headers: { ...headers, Prefer: 'return=minimal' }, body })
+      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      setMsg({ type: 'success', text: editItem.id ? 'Partner updated.' : 'Partner added.' })
+      setEditItem(null)
+      load()
+    } catch (e) { setMsg({ type: 'error', text: e.message }) }
+    finally { setSaving(false) }
+  }
+
+  const deleteItem = async (id) => {
+    if (!confirm('Delete this partner?')) return
+    try {
+      const res = await fetch(`${supabaseUrl}/rest/v1/partners?id=eq.${id}`, { method: 'DELETE', headers })
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      load()
+    } catch (e) { setMsg({ type: 'error', text: e.message }) }
+  }
+
+  const toggleActive = async (item) => {
+    try {
+      const res = await fetch(`${supabaseUrl}/rest/v1/partners?id=eq.${item.id}`, {
+        method: 'PATCH',
+        headers: { ...headers, Prefer: 'return=minimal' },
+        body: JSON.stringify({ is_active: !item.is_active }),
+      })
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      load()
+    } catch (e) { setMsg({ type: 'error', text: e.message }) }
+  }
+
+  if (!supabaseUrl || !supabaseKey) {
+    return <p className="text-sm text-gray-500 italic">Supabase environment variables not configured.</p>
+  }
+
+  if (editItem !== null) {
+    return (
+      <div className="border border-[#1A3C2E]/20 rounded-xl p-5 bg-white shadow-sm">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="font-bold text-gray-900">{editItem.id ? 'Edit Partner' : 'Add Partner'}</h3>
+          <button type="button" onClick={() => setEditItem(null)} className="text-gray-400 hover:text-gray-700"><X size={18} /></button>
+        </div>
+        {msg && <div className={`mb-3 p-3 rounded text-sm ${msg.type === 'error' ? 'bg-red-50 text-red-700' : 'bg-green-50 text-green-700'}`}>{msg.text}</div>}
+        <div className="grid md:grid-cols-2 gap-x-4">
+          <Field label="Name *"><TInput value={editItem.name || ''} onChange={(v) => setEditItem(p => ({ ...p, name: v }))} placeholder="Organisation name" /></Field>
+          <Field label="Type">
+            <select value={editItem.type || 'Technology'} onChange={(e) => setEditItem(p => ({ ...p, type: e.target.value }))} className={inputCls}>
+              {PARTNER_TYPES.map(t => <option key={t}>{t}</option>)}
+            </select>
+          </Field>
+          <Field label="Website URL"><TInput value={editItem.website_url || ''} onChange={(v) => setEditItem(p => ({ ...p, website_url: v }))} placeholder="https://example.com" /></Field>
+          <Field label="Logo URL"><TInput value={editItem.logo_url || ''} onChange={(v) => setEditItem(p => ({ ...p, logo_url: v }))} placeholder="https://..." /></Field>
+        </div>
+        <Field label="Description"><TArea value={editItem.description || ''} onChange={(v) => setEditItem(p => ({ ...p, description: v }))} rows={3} /></Field>
+        <div className="flex items-center gap-2 mt-2 mb-4">
+          <input type="checkbox" id="partner_active_cms" checked={editItem.is_active !== false} onChange={(e) => setEditItem(p => ({ ...p, is_active: e.target.checked }))} className="w-4 h-4 rounded border-gray-300 accent-[#1A3C2E]" />
+          <label htmlFor="partner_active_cms" className="text-sm text-gray-700">Visible on public Partners page</label>
+        </div>
+        <div className="flex gap-3 justify-end mt-4 pt-4 border-t border-gray-100">
+          <button type="button" onClick={() => setEditItem(null)} className="px-4 py-2 border border-gray-200 rounded-lg text-sm text-gray-600 hover:bg-gray-100 transition">Cancel</button>
+          <button type="button" onClick={saveItem} disabled={saving} className="px-5 py-2 bg-[#1A3C2E] text-white rounded-lg text-sm font-semibold hover:bg-[#163827] disabled:opacity-60 transition">
+            {saving ? 'Saving…' : (editItem.id ? 'Save Changes' : 'Add Partner')}
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div>
+      {msg && <div className={`mb-3 p-3 rounded text-sm ${msg.type === 'error' ? 'bg-red-50 text-red-700' : 'bg-green-50 text-green-700'}`}>{msg.text} <button onClick={() => setMsg(null)} className="ml-2 underline">dismiss</button></div>}
+      {loading ? (
+        <div className="text-center py-8 text-sm text-gray-400">Loading…</div>
+      ) : items.length === 0 ? (
+        <p className="text-sm text-gray-400 italic text-center py-6 border border-dashed border-gray-200 rounded-xl mb-3">No partners yet.</p>
+      ) : (
+        <div className="space-y-2 mb-3">
+          {items.map((item) => (
+            <div key={item.id} className="flex items-center gap-3 p-4 border border-gray-200 rounded-xl bg-white hover:bg-gray-50 group transition">
+              {item.logo_url && <img src={item.logo_url} alt={item.name} className="w-8 h-8 rounded-full object-cover flex-shrink-0 border border-gray-200" />}
+              <div className="flex-1 min-w-0">
+                <p className="font-semibold text-gray-900 text-sm truncate">{item.name}</p>
+                <p className="text-xs text-gray-400 mt-0.5">{item.type}{item.website_url ? ` · ${item.website_url}` : ''}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => toggleActive(item)}
+                title={item.is_active ? 'Click to hide' : 'Click to show'}
+                className={`text-xs px-2 py-1 rounded-full font-semibold transition ${item.is_active ? 'bg-green-100 text-green-700 hover:bg-amber-100 hover:text-amber-700' : 'bg-gray-100 text-gray-500 hover:bg-green-100 hover:text-green-700'}`}
+              >
+                {item.is_active ? '✅ Active' : '⚠️ Hidden'}
+              </button>
+              <button type="button" onClick={() => setEditItem({ ...item })} className="text-xs px-3 py-1.5 bg-gray-100 hover:bg-gray-200 rounded-lg transition opacity-0 group-hover:opacity-100">Edit</button>
+              <button type="button" onClick={() => deleteItem(item.id)} className="text-red-400 hover:text-red-600 transition opacity-0 group-hover:opacity-100 flex-shrink-0"><Trash2 size={14} /></button>
+            </div>
+          ))}
+        </div>
+      )}
+      <button type="button" onClick={() => { setMsg(null); setEditItem({ ...BLANK_PARTNER }) }}
+        className="flex items-center gap-2 px-4 py-3 border-2 border-dashed border-gray-300 rounded-xl text-sm text-gray-500 hover:border-[#1A3C2E] hover:text-[#1A3C2E] transition w-full justify-center mt-2">
+        <Plus size={14} /> Add New Partner
+      </button>
+    </div>
+  )
+}
 const BLANK_OPP = { title: '', type: 'Scholarship', organization: '', deadline: '', description: '', apply_link: '' }
 
 function OpportunitiesManager() {
@@ -2557,6 +2709,31 @@ export default function CMSContent({ activeTab = 'site', onTabChange, permission
           <hr className="my-4 border-gray-200" />
           <GalleryAlbumsEditor value={g('gallery','albums','[]')} onChange={(v)=>set('gallery','albums',v)} />
         </SectionCard>
+      )}
+
+      {/* ── PARTNERS PAGE ── */}
+      {activeTab === 'partners' && (
+        <>
+        <SectionCard title="Partners Page — Content" previewPath="/partners" lastUpdated={lastUpdated} saving={saving} onSave={() => handleSave('partners')}>
+          <div className="grid md:grid-cols-2 gap-6 mb-4">
+            <div>
+              <Field label="Section Eyebrow Label"><TInput value={g('partners','section_eye','OUR PARTNERS')} onChange={(v)=>set('partners','section_eye',v)} /></Field>
+              <Field label="Page Title"><TInput value={g('partners','title','The organisations we work with')} onChange={(v)=>set('partners','title',v)} /></Field>
+              <Field label="Description"><RichTextEditor value={g('partners','description','We collaborate with a range of organisations committed to youth empowerment, education, and community development across Rwanda and beyond.')} onChange={(v)=>set('partners','description',v)} rows={3}/></Field>
+            </div>
+            <div>
+              <Field label="CTA Headline"><TInput value={g('partners','cta_title','Become a Partner')} onChange={(v)=>set('partners','cta_title',v)} /></Field>
+              <Field label="CTA Description"><RichTextEditor value={g('partners','cta_description','Interested in partnering with the Guard Family Foundation? We welcome organisations that share our vision.')} onChange={(v)=>set('partners','cta_description',v)} rows={3}/></Field>
+              <Field label="CTA Button Label"><TInput value={g('partners','cta_button','Get in Touch')} onChange={(v)=>set('partners','cta_button',v)} /></Field>
+              <Field label="Background Color"><ColorPicker value={g('partners','bg_color','')} onChange={(v)=>set('partners','bg_color',v)} /></Field>
+            </div>
+          </div>
+        </SectionCard>
+        <SectionCard title="Manage Partners (Supabase)" previewPath="/partners" lastUpdated={null} saving={false} onSave={() => {}}>
+          <p className="text-xs text-gray-400 mb-4">Add, edit, or delete partners from the Supabase <code>partners</code> table. Changes are live immediately — no Save needed.</p>
+          <PartnersManager />
+        </SectionCard>
+        </>
       )}
 
       {/* ── SUGGEST TO US ── */}
