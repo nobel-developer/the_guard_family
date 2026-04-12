@@ -21,6 +21,7 @@ import Library from './pages/Library'
 import Opportunities from './pages/Opportunities'
 import SuggestPage from './pages/SuggestPage'
 import FAQ from './pages/FAQ'
+import Unsubscribe from './pages/Unsubscribe'
 import AIAssistant from './components/AIAssistant'
 import CookieBanner from './components/CookieBanner'
 import AccessibilityWidget from './components/AccessibilityWidget'
@@ -83,6 +84,7 @@ function AppLayout() {
           <Route path="/donate"         element={<Donate />} />
           <Route path="/contact"        element={<ContactPage />} />
           <Route path="/join"           element={<JoinUs />} />
+          <Route path="/unsubscribe"    element={<Unsubscribe />} />
         </Routes>
       </Suspense>
       <Footer />

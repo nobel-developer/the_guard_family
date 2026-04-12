@@ -20,6 +20,11 @@ const {
   MTN_MOMO_CURRENCY,
 } = process.env
 
+// Warn on startup if critical MoMo env vars are missing
+;['MTN_MOMO_BASE_URL', 'MTN_MOMO_SUBSCRIPTION_KEY', 'MTN_MOMO_API_USER', 'MTN_MOMO_API_KEY'].forEach((key) => {
+  if (!process.env[key]) console.warn(`[donate] WARNING: env var ${key} is not set`)
+})
+
 // ── MoMo helper: get Collections Bearer token ────────────────────────────────
 
 async function getMoMoToken() {

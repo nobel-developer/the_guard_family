@@ -1659,7 +1659,7 @@ export const SCHOLARSHIPS_TRANSLATIONS = {
     ],
     deadlineLabel: 'Deadline:',
     eligibilityLabel: 'Eligibility:',
-    getSupportBtn: 'Get Support',
+    getSupportBtn: 'Apply',
     ctaTitle1: 'Ready to', ctaTitle2: 'Apply',
     ctaDesc: 'Our team can help you identify the right opportunity, prepare a strong application, and navigate the process. Reach out today.',
     ctaBtn: 'Get In Touch',

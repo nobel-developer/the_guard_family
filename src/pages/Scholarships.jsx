@@ -27,7 +27,7 @@ export default function Scholarships() {
   const description     = c('description',       t.description)
   const deadlineLabel   = c('deadline_label',    t.deadlineLabel || 'Deadline:')
   const eligibilityLabel= c('eligibility_label', t.eligibilityLabel || 'Eligibility:')
-  const applyBtn        = c('apply_btn',         t.getSupportBtn || 'Get Support')
+  const applyBtn        = c('apply_btn',         t.getSupportBtn || 'Apply')
   const ctaTitle1       = c('cta_title1',        t.ctaTitle1)
   const ctaTitle2       = c('cta_title2',        t.ctaTitle2)
   const ctaDesc         = c('cta_desc',          t.ctaDesc)

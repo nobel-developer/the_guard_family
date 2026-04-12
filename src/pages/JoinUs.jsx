@@ -95,7 +95,8 @@ export default function JoinUs() {
     setLoading(true)
     setError(null)
     try {
-      const res = await fetch('http://localhost:3001/api/join', {
+      const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3001'
+      const res = await fetch(`${API_BASE}/api/join`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData),

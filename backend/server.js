@@ -23,6 +23,8 @@ const PORT = process.env.PORT || 3001
 
 const allowedOrigins = [
   process.env.FRONTEND_URL || 'http://localhost:3000',
+  'https://the-guard-family.vercel.app',
+  'https://the-guard-family-foundation.vercel.app',
   'http://localhost:3000',
   'http://localhost:3001',
   'http://localhost:5173',

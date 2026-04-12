@@ -1260,9 +1260,9 @@ const DEFAULT_FAQ_CATEGORIES = [
       { id: 'q-1', q: 'What is The Guard Family Foundation?', a: 'The Guard Family Foundation is a Rwanda-based nonprofit organization dedicated to empowering refugee and displaced youth through education, mentorship, and community support programs.' },
       { id: 'q-2', q: 'What is our mission and vision?', a: 'Our mission is to empower refugee and displaced youth through quality education, mentorship, and sustainable programs. Our vision is a world where every displaced young person has access to the education and tools they need to build a dignified future.' },
       { id: 'q-3', q: 'What are our core values?', a: 'Community, Integrity, Excellence, and Compassion guide everything we do.' },
-      { id: 'q-4', q: 'When was the foundation founded?', a: 'The Guard Family Foundation was founded in 2023 by Guy Nobel Irakoze and co-founders who are passionate about youth empowerment and education.' },
+      { id: 'q-4', q: 'When was the foundation founded?', a: 'The Guard Family Foundation was founded in 2023 by Manasseh and co-founders who are passionate about youth empowerment and education.' },
       { id: 'q-5', q: 'Where is the foundation based?', a: 'We are based in Kigali, Rwanda, and serve refugee and displaced youth across multiple communities in Rwanda and beyond.' },
-      { id: 'q-6', q: 'Who leads the foundation?', a: 'Guy Nobel Irakoze co-founded and leads the foundation as Executive Director.' },
+      { id: 'q-6', q: 'Who leads the foundation?', a: 'Manasseh co-founded and leads the foundation as Executive Director.' },
     ],
   },
   {

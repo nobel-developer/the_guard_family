@@ -61,7 +61,7 @@ export default function Hero() {
   return (
     <section
       id="home"
-      className={`min-h-screen flex items-center pt-20 pb-40 px-5 relative overflow-hidden ${!bgColor ? 'bg-white' : ''}`}
+      className={`min-h-screen flex items-center pt-20 pb-72 sm:pb-56 md:pb-44 px-5 relative overflow-hidden ${!bgColor ? 'bg-white' : ''}`}
       style={bgColor ? { backgroundColor: bgColor } : {}}
     >
       {/* Background Gradient */}
