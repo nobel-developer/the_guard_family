@@ -23,28 +23,28 @@ export default function JoinUs() {
   // Default hardcoded roles
   const DEFAULT_ROLES = [
     {
-      value: 'volunteer',
+      value: 'Volunteer',
       icon: 'Users',
       emoji: '🙋',
       label: t.volunteer,
       description: t.volunteerDesc || 'Give your time and skills to directly support our youth programmes.',
     },
     {
-      value: 'donor',
+      value: 'Donor',
       icon: 'Heart',
       emoji: '💝',
       label: t.donor,
       description: t.donorDesc || 'Fund the work that keeps young people in school and on track.',
     },
     {
-      value: 'partner',
+      value: 'Partner',
       icon: 'Briefcase',
       emoji: '🤝',
       label: t.partner,
       description: t.partnerDesc || 'Bring your organisation alongside ours for shared impact.',
     },
     {
-      value: 'boardMember',
+      value: 'Board Member',
       icon: 'Star',
       emoji: '⭐',
       label: t.boardMember,
@@ -301,7 +301,7 @@ export default function JoinUs() {
                       onChange={handleChange}
                       required
                       aria-required="true"
-                      className="w-full px-4 py-3 border border-gray-300 rounded focus:outline-none focus:border-sea-green focus:ring-1 focus:ring-sea-green bg-white"
+                      className="w-full px-4 py-3 border border-gray-300 rounded focus:outline-none focus:border-sea-green focus:ring-1 focus:ring-sea-green bg-white text-gray-900"
                     >
                       <option value="">{t.selectRolePlaceholder}</option>
                       {ROLES.map(({ value, label }) => (

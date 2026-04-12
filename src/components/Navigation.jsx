@@ -86,10 +86,13 @@ export default function Navigation() {
   const menuData = buildMenuData(t, e, isEnabled)
 
   // Dynamic values with fallbacks
+  // Guard: never let the top-right CTA become a Join Us button — that link
+  // lives in the Get Involved dropdown only.
   const brandName    = navCms?.brand_name    || 'THE GUARD FAMILY'
   const brandTagline = navCms?.brand_tagline || 'Protecting Futures'
-  const ctaText      = navCms?.cta_text      || t.donate
-  const ctaLink      = navCms?.cta_link      || '/donate'
+  const _rawCtaLink  = navCms?.cta_link      || '/donate'
+  const ctaLink      = _rawCtaLink === '/join' ? '/donate' : _rawCtaLink
+  const ctaText      = _rawCtaLink === '/join' ? (t.donate || 'Donate') : (navCms?.cta_text || t.donate)
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 50)
