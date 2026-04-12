@@ -86,13 +86,17 @@ export default function Navigation() {
   const menuData = buildMenuData(t, e, isEnabled)
 
   // Dynamic values with fallbacks
-  // Guard: never let the top-right CTA become a Join Us button — that link
-  // lives in the Get Involved dropdown only.
+  // Guard: never let the top-right CTA (or mobile CTA) become a Join Us button —
+  // that link lives in the Get Involved dropdown only.
   const brandName    = navCms?.brand_name    || 'THE GUARD FAMILY'
   const brandTagline = navCms?.brand_tagline || 'Protecting Futures'
-  const _rawCtaLink  = navCms?.cta_link      || '/donate'
-  const ctaLink      = _rawCtaLink === '/join' ? '/donate' : _rawCtaLink
-  const ctaText      = _rawCtaLink === '/join' ? (t.donate || 'Donate') : (navCms?.cta_text || t.donate)
+  const _rawCtaLink  = navCms?.cta_link || '/donate'
+  const _rawCtaText  = navCms?.cta_text || ''
+  const _isJoin      = _rawCtaLink === '/join'
+                    || /^\/join/i.test(_rawCtaLink)
+                    || /join\s*us/i.test(_rawCtaText)
+  const ctaLink      = _isJoin ? '/donate' : _rawCtaLink
+  const ctaText      = _isJoin ? (t.donate || 'Donate') : (_rawCtaText || t.donate)
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 50)
