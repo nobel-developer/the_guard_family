@@ -1,13 +1,10 @@
 import { useState, useContext } from 'react'
-import { Heart, Loader2, CheckCircle, XCircle, Clock, Globe } from 'lucide-react'
+import { Heart, Globe } from 'lucide-react'
 import { LanguageContext } from '../contexts/LanguageContext'
 import { DONATE_TRANSLATIONS } from '../i18n/translations'
 import { useCMS } from '../hooks/useCMS'
 import { useFeatureFlags } from '../hooks/useFeatureFlags'
 
-const API = import.meta.env.VITE_API_URL || 'http://localhost:3001'
-const POLL_INTERVAL_MS = 5000
-const POLL_TIMEOUT_MS  = 120000  // 2 minutes
 
 export default function Donate() {
   const { language } = useContext(LanguageContext)
@@ -56,8 +53,6 @@ export default function Donate() {
   // Section text
   const chooseLevelTitle1 = c('choose_level_title1', t.chooseLevelTitle1 || 'Choose Your')
   const chooseLevelTitle2 = c('choose_level_title2', t.chooseLevelTitle2 || 'Impact Level')
-  const momoHeading       = c('momo_heading',        'Donate via MTN MoMo')
-  const momoDescription   = c('momo_description',    'Enter your MTN number and amount. You\'ll receive a payment prompt on your phone to approve the transaction instantly.')
   const intlHeading       = c('intl_heading',        'International Donors')
   const intlDescription   = c('intl_description',    'Let us know how you would like to donate and we will reach out to you within 24 hours.')
   const intlBgColor       = cms?.intl_bg_color || ''
@@ -65,118 +60,7 @@ export default function Donate() {
   const quoteAttribution  = c('quote_attribution',   t.quoteAttribution)
   const quoteBgColor      = cms?.quote_bg_color || '#111827'
 
-  // ── Form state ───────────────────────────────────────────────────────────────
-  const [amount,    setAmount]    = useState('')
-  const [phone,     setPhone]     = useState('')
-  const [donorName, setDonorName] = useState('')
-  const [submitting, setSubmitting] = useState(false)
-  const [formError, setFormError]   = useState('')
-
-  // ── Payment status ───────────────────────────────────────────────────────────
-  // 'idle' | 'pending' | 'successful' | 'failed' | 'timeout'
-  const [payStatus, setPayStatus]   = useState('idle')
-  const [referenceId, setReferenceId] = useState('')
-  const [statusMsg,  setStatusMsg]  = useState('')
-
-  // ── Validate Rwandan phone locally ──────────────────────────────────────────
-  function validatePhone(p) {
-    const cleaned = p.replace(/\s/g, '')
-    return /^07\d{8}$/.test(cleaned) || /^\+2507\d{8}$/.test(cleaned)
-  }
-
-  // ── Submit donation ──────────────────────────────────────────────────────────
-  const handleDonate = async (e) => {
-    e.preventDefault()
-    setFormError('')
-
-    const parsedAmount = Number(amount)
-    if (!parsedAmount || parsedAmount <= 0) {
-      setFormError('Please enter a valid donation amount.')
-      return
-    }
-    if (!phone.trim()) {
-      setFormError('Please enter your MTN phone number.')
-      return
-    }
-    if (!validatePhone(phone.trim())) {
-      setFormError('Phone must be a Rwandan MTN number (e.g. 0781234567 or +250781234567).')
-      return
-    }
-
-    setSubmitting(true)
-    try {
-      const res  = await fetch(`${API}/api/donate`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          amount: parsedAmount,
-          phone:  phone.trim(),
-          donorName: donorName.trim() || undefined,
-        }),
-      })
-      const data = await res.json()
-
-      if (!res.ok) {
-        setFormError(data.error || 'Payment request failed. Please try again.')
-        return
-      }
-
-      // 202 Accepted — payment prompt sent to phone
-      setReferenceId(data.referenceId)
-      setPayStatus('pending')
-      setStatusMsg(`A payment prompt has been sent to ${phone}. Please check your phone and approve the payment.`)
-      pollStatus(data.referenceId)
-    } catch {
-      setFormError('Network error. Please check your connection and try again.')
-    } finally {
-      setSubmitting(false)
-    }
-  }
-
-  // ── Poll payment status ──────────────────────────────────────────────────────
-  function pollStatus(refId) {
-    const startTime = Date.now()
-
-    const interval = setInterval(async () => {
-      try {
-        const res  = await fetch(`${API}/api/donate/status/${refId}`)
-        const data = await res.json()
-
-        if (data.status === 'successful') {
-          clearInterval(interval)
-          setPayStatus('successful')
-          setStatusMsg(`Payment of ${data.amount} ${data.currency || 'RWF'} received. Thank you for your donation!`)
-          return
-        }
-
-        if (data.status === 'failed') {
-          clearInterval(interval)
-          setPayStatus('failed')
-          setStatusMsg('Payment was declined or failed. Please try again.')
-          return
-        }
-
-        // Still pending — check timeout
-        if (Date.now() - startTime > POLL_TIMEOUT_MS) {
-          clearInterval(interval)
-          setPayStatus('timeout')
-          setStatusMsg('Payment timed out. If you approved the payment, it may still be processing — please contact us to confirm.')
-        }
-      } catch {
-        // Network hiccup — keep polling
-      }
-    }, POLL_INTERVAL_MS)
-  }
-
-  const resetForm = () => {
-    setPayStatus('idle')
-    setAmount('')
-    setPhone('')
-    setDonorName('')
-    setFormError('')
-    setReferenceId('')
-    setStatusMsg('')
-  }
+  const [amount, setAmount] = useState('')
 
   return (
     <div className="pt-16">
@@ -246,140 +130,41 @@ export default function Donate() {
             </div>
           </div>
 
-          {/* ── Payment form / status ── */}
+          {/* ── MoMo instruction section ── */}
           <div className="bg-thistle-100 border border-gray-300 rounded-lg p-8 max-w-lg">
+            <div className="flex items-center gap-3 mb-6">
+              <Heart className="w-5 h-5 text-sea-green" />
+              <h3 className="font-bold text-gray-900 text-lg">Donate via MTN MoMo</h3>
+            </div>
 
-            {/* IDLE — show form */}
-            {payStatus === 'idle' && (
-              <>
-                <div className="flex items-center gap-3 mb-6">
-                  <Heart className="w-5 h-5 text-sea-green" />
-                  <h3 className="font-bold text-gray-900 text-lg">{momoHeading}</h3>
-                </div>
-                <p className="text-sm text-gray-600 mb-6">{momoDescription}</p>
+            <p className="text-sm text-gray-600 mb-6">
+              Send your donation directly to our MTN MoMo number below. Once sent, please WhatsApp us with your name and the amount so we can acknowledge your gift.
+            </p>
 
-                <form onSubmit={handleDonate} className="space-y-4">
-                  <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-1">
-                      Amount (RWF) <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      type="number"
-                      min="100"
-                      step="100"
-                      required
-                      value={amount}
-                      onChange={(e) => setAmount(e.target.value)}
-                      placeholder="e.g. 10000"
-                      className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sea-green"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-1">
-                      MTN Phone Number <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      type="tel"
-                      required
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      placeholder="e.g. 0781234567"
-                      className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sea-green"
-                    />
-                    <p className="text-xs text-gray-500 mt-1">Rwanda format: 07XXXXXXXX or +2507XXXXXXXX</p>
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-1">
-                      Your Name <span className="text-gray-400 font-normal">(optional)</span>
-                    </label>
-                    <input
-                      type="text"
-                      value={donorName}
-                      onChange={(e) => setDonorName(e.target.value)}
-                      placeholder="e.g. Jean Paul Uwimana"
-                      className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sea-green"
-                    />
-                  </div>
-
-                  {formError && (
-                    <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
-                      {formError}
-                    </p>
-                  )}
-
-                  <button
-                    type="submit"
-                    disabled={submitting}
-                    className="w-full btn-primary font-bold py-3 text-sm uppercase tracking-wider disabled:opacity-60 flex items-center justify-center gap-2"
-                  >
-                    {submitting ? (
-                      <><Loader2 className="w-4 h-4 animate-spin" /> Sending payment request…</>
-                    ) : (
-                      <><Heart className="w-4 h-4" /> Donate Now</>
-                    )}
-                  </button>
-                </form>
-              </>
-            )}
-
-            {/* PENDING — waiting for phone approval */}
-            {payStatus === 'pending' && (
-              <div className="text-center py-4">
-                <Loader2 className="w-12 h-12 text-sea-green animate-spin mx-auto mb-4" />
-                <h3 className="font-bold text-gray-900 text-lg mb-2">Payment Pending</h3>
-                <p className="text-sm text-gray-600 mb-4">{statusMsg}</p>
-                <p className="text-xs text-gray-400">Checking status every 5 seconds…</p>
-                <p className="text-xs text-gray-400 mt-1">Ref: {referenceId}</p>
+            <div className="bg-white border border-gray-200 rounded-lg px-5 py-4 mb-6 space-y-3">
+              <div>
+                <p className="text-xs font-mono text-gray-500 uppercase tracking-wider mb-0.5">MTN MoMo Number</p>
+                <p className="text-lg font-bold text-sea-green">+250 792 048 080</p>
               </div>
-            )}
-
-            {/* SUCCESSFUL */}
-            {payStatus === 'successful' && (
-              <div className="text-center py-4">
-                <CheckCircle className="w-12 h-12 text-green-500 mx-auto mb-4" />
-                <h3 className="font-bold text-gray-900 text-lg mb-2">Thank You!</h3>
-                <p className="text-sm text-gray-700 mb-6">{statusMsg}</p>
-                <p className="text-xs text-gray-400 mb-4">Ref: {referenceId}</p>
-                <button onClick={resetForm} className="btn-primary text-sm px-6 py-2">
-                  Make Another Donation
-                </button>
+              <div className="h-px bg-gray-100" />
+              <div>
+                <p className="text-xs font-mono text-gray-500 uppercase tracking-wider mb-0.5">Account Name</p>
+                <p className="text-base font-semibold text-gray-900">Guy Nobel Irakoze</p>
               </div>
-            )}
+            </div>
 
-            {/* FAILED */}
-            {payStatus === 'failed' && (
-              <div className="text-center py-4">
-                <XCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />
-                <h3 className="font-bold text-gray-900 text-lg mb-2">Payment Failed</h3>
-                <p className="text-sm text-gray-600 mb-6">{statusMsg}</p>
-                <button onClick={resetForm} className="btn-primary text-sm px-6 py-2">
-                  Try Again
-                </button>
-              </div>
-            )}
-
-            {/* TIMEOUT */}
-            {payStatus === 'timeout' && (
-              <div className="text-center py-4">
-                <Clock className="w-12 h-12 text-amber-500 mx-auto mb-4" />
-                <h3 className="font-bold text-gray-900 text-lg mb-2">Payment Timed Out</h3>
-                <p className="text-sm text-gray-600 mb-4">{statusMsg}</p>
-                <p className="text-xs text-gray-400 mb-6">Ref: {referenceId}</p>
-                <div className="flex gap-3 justify-center">
-                  <button onClick={resetForm} className="btn-primary text-sm px-6 py-2">
-                    Try Again
-                  </button>
-                  <a
-                    href="mailto:theguardfamilyf@gmail.com"
-                    className="btn-secondary text-sm px-6 py-2"
-                  >
-                    Contact Us
-                  </a>
-                </div>
-              </div>
-            )}
+            <a
+              href="https://wa.me/250792048080?text=Hello%2C%20I%20just%20made%20a%20MoMo%20donation%20to%20the%20Guard%20Family%20Foundation"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-center gap-2 w-full rounded-full py-3 px-6 font-bold text-sm uppercase tracking-wider text-white transition"
+              style={{ backgroundColor: '#25D366' }}
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4">
+                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+              </svg>
+              Confirm Your Donation on WhatsApp
+            </a>
           </div>
         </div>
       </section>
