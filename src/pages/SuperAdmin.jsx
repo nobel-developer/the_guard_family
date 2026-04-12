@@ -561,7 +561,7 @@ function LibraryManager() {
 
 // ── Section: Opportunities Manager ───────────────────────────────────────────
 
-const EMPTY_OPP = { title: '', type: 'Scholarship', organization: '', deadline: '', description: '', apply_link: '', eligibility: '', support_url: '', is_active: true }
+const EMPTY_OPP = { title: '', type: 'Scholarship', organization: '', deadline: '', deadline_display: '', description: '', apply_link: '', eligibility: '', support_url: '', is_active: true }
 
 function OpportunitiesManager() {
   const [items, setItems] = useState([])
@@ -589,15 +589,16 @@ function OpportunitiesManager() {
   const startEdit = (item) => {
     setEditId(item.id)
     setForm({
-      title:       item.title        || '',
-      type:        item.type         || 'Scholarship',
-      organization:item.organization || '',
-      deadline:    item.deadline     || '',
-      description: item.description  || '',
-      apply_link:  item.apply_link   || '',
-      eligibility: item.eligibility  || '',
-      support_url: item.support_url  || '',
-      is_active:   item.is_active    !== false,
+      title:            item.title            || '',
+      type:             item.type             || 'Scholarship',
+      organization:     item.organization     || '',
+      deadline:         item.deadline         || '',
+      deadline_display: item.deadline_display || '',
+      description:      item.description      || '',
+      apply_link:       item.apply_link       || '',
+      eligibility:      item.eligibility      || '',
+      support_url:      item.support_url      || '',
+      is_active:        item.is_active        !== false,
     })
   }
 
@@ -671,8 +672,11 @@ function OpportunitiesManager() {
             <Field label="Organization">
               <TextInput value={form.organization} onChange={(e) => setF('organization', e.target.value)} placeholder="e.g. Mastercard Foundation" />
             </Field>
-            <Field label="Deadline">
+            <Field label="Deadline (date, for sorting)">
               <TextInput type="date" value={form.deadline} onChange={(e) => setF('deadline', e.target.value)} />
+            </Field>
+            <Field label="Deadline (display text)" >
+              <TextInput value={form.deadline_display} onChange={(e) => setF('deadline_display', e.target.value)} placeholder="e.g. Rolling, Varies, Annual — leave blank to use the date above" />
             </Field>
           </div>
           <Field label="Description *">
@@ -682,8 +686,8 @@ function OpportunitiesManager() {
             <TextInput value={form.eligibility} onChange={(e) => setF('eligibility', e.target.value)} placeholder="e.g. African youth 18–35, strong academic record" />
           </Field>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Field label="Apply Now URL (external)">
-              <TextInput type="url" placeholder="https://…" value={form.apply_link} onChange={(e) => setF('apply_link', e.target.value)} />
+            <Field label="Apply Now Link (external URL)">
+              <TextInput type="url" placeholder="No link yet — add the real application URL here" value={form.apply_link} onChange={(e) => setF('apply_link', e.target.value)} />
             </Field>
             <Field label="Get Support URL (internal)">
               <TextInput placeholder="/contact or /get-support" value={form.support_url} onChange={(e) => setF('support_url', e.target.value)} />
@@ -731,16 +735,29 @@ function OppTable({ rows, onEdit, onDelete, onToggleActive }) {
   return (
     <div className="overflow-auto">
       <table className="min-w-full text-sm">
-        <TableHead cols={['Title / Org', 'Category', 'Deadline', 'Visible', 'Actions']} />
+        <TableHead cols={['Title / Org', 'Category', 'Deadline', 'Apply Link', 'Visible', 'Actions']} />
         <tbody>
           {rows.map((item) => (
             <tr key={item.id} className="border-b border-gray-50 hover:bg-gray-50">
               <td className="py-2.5 pr-4">
-                <div className="font-medium text-gray-800 truncate max-w-xs">{item.title}</div>
+                <div className="font-medium text-gray-800 truncate max-w-[200px]">{item.title}</div>
                 {item.organization && <div className="text-xs text-gray-400">{item.organization}</div>}
               </td>
-              <td className="py-2.5 pr-4 text-gray-600">{item.type}</td>
-              <td className="py-2.5 pr-4 text-gray-600 whitespace-nowrap">{item.deadline || '—'}</td>
+              <td className="py-2.5 pr-4 text-gray-600 whitespace-nowrap">{item.type}</td>
+              <td className="py-2.5 pr-4 text-gray-500 whitespace-nowrap text-xs">
+                {item.deadline_display || item.deadline || '—'}
+              </td>
+              <td className="py-2.5 pr-4">
+                {item.apply_link ? (
+                  <span className="inline-flex items-center gap-1 text-xs text-green-700 font-medium" title={item.apply_link}>
+                    ✅ Has link
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 text-xs text-amber-600 font-medium">
+                    ⚠️ Missing link
+                  </span>
+                )}
+              </td>
               <td className="py-2.5 pr-4">
                 <button
                   onClick={() => onToggleActive(item)}

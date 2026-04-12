@@ -138,7 +138,11 @@ export default function Scholarships() {
                           <span className={`text-xs font-mono tracking-wider px-2 py-0.5 rounded-full ${colorClass}`}>
                             {type}
                           </span>
-                          {opp.deadline && <span className="text-xs text-gray-500">{deadlineLabel} {opp.deadline}</span>}
+                          {(opp.deadline_display || opp.deadline) && (
+                            <span className="text-xs text-gray-500">
+                              {deadlineLabel} {opp.deadline_display || opp.deadline}
+                            </span>
+                          )}
                         </div>
                         <h3 className="font-bold text-xl text-gray-900 mb-1">{opp.title}</h3>
                         {opp.organization && <p className="text-sm text-sea-green italic mb-3">{opp.organization}</p>}
@@ -157,8 +161,8 @@ export default function Scholarships() {
                         >
                           {getSupportBtn} <ArrowRight size={14} />
                         </a>
-                        {/* Apply Now — external link, only shown when apply_link is set */}
-                        {opp.apply_link && (
+                        {/* Apply Now — external link if set, disabled state if not */}
+                        {opp.apply_link ? (
                           <a
                             href={opp.apply_link}
                             target="_blank"
@@ -167,6 +171,10 @@ export default function Scholarships() {
                           >
                             Apply Now <ExternalLink size={13} />
                           </a>
+                        ) : (
+                          <span className="inline-flex items-center gap-2 px-5 py-2 border border-gray-200 text-gray-400 rounded-full text-xs font-bold cursor-not-allowed whitespace-nowrap select-none">
+                            Apply — Link Coming Soon
+                          </span>
                         )}
                       </div>
                     </div>
