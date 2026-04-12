@@ -123,7 +123,7 @@ export default function Navigation() {
       <div className="max-w-7xl mx-auto flex items-center justify-between px-5 py-3 gap-3">
         {/* Logo */}
         <Link to="/" className="flex items-center gap-3 flex-shrink-0">
-          <img src={logo} alt="The Guard Family logo" className="h-14 w-auto" />
+          <img src={navCms?.logo_url || logo} alt="The Guard Family logo" className="h-14 w-auto" />
           <div className="hidden lg:block">
             <p className="text-sm font-bold tracking-wider text-[#1A3C2E]">{brandName}</p>
             <p className="text-xs text-gray-600">{brandTagline}</p>

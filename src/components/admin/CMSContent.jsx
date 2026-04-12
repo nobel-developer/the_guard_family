@@ -1668,6 +1668,7 @@ export default function CMSContent({ activeTab = 'site', onTabChange, permission
             <div>
               <Field label="Brand Name"><TInput value={g('navbar','brand_name','THE GUARD FAMILY')} onChange={(v)=>set('navbar','brand_name',v)} /></Field>
               <Field label="Brand Tagline"><TInput value={g('navbar','brand_tagline','Protecting Futures')} onChange={(v)=>set('navbar','brand_tagline',v)} /></Field>
+              <CMSImageUpload label="Navbar Logo" hint="Upload your logo image (PNG/SVG recommended). Leave blank to use the default logo." value={g('navbar','logo_url')} onChange={(v)=>set('navbar','logo_url',v)} />
             </div>
             <div>
               <Field label="CTA Button Text"><TInput value={g('navbar','cta_text','Donate')} onChange={(v)=>set('navbar','cta_text',v)} /></Field>
