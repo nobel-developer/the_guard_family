@@ -1215,8 +1215,13 @@ function PartnersManager() {
             </select>
           </Field>
           <Field label="Website URL"><TInput value={editItem.website_url || ''} onChange={(v) => setEditItem(p => ({ ...p, website_url: v }))} placeholder="https://example.com" /></Field>
-          <Field label="Logo URL"><TInput value={editItem.logo_url || ''} onChange={(v) => setEditItem(p => ({ ...p, logo_url: v }))} placeholder="https://..." /></Field>
         </div>
+        <CMSImageUpload
+          label="Partner Logo"
+          hint="Upload a logo image or paste a direct URL — JPG, PNG, WebP, SVG · max 5 MB"
+          value={editItem.logo_url || ''}
+          onChange={(v) => setEditItem(p => ({ ...p, logo_url: v }))}
+        />
         <Field label="Description"><TArea value={editItem.description || ''} onChange={(v) => setEditItem(p => ({ ...p, description: v }))} rows={3} /></Field>
         <div className="flex items-center gap-2 mt-2 mb-4">
           <input type="checkbox" id="partner_active_cms" checked={editItem.is_active !== false} onChange={(e) => setEditItem(p => ({ ...p, is_active: e.target.checked }))} className="w-4 h-4 rounded border-gray-300 accent-[#1A3C2E]" />

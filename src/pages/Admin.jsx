@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useAdmin } from '../contexts/AdminContext'
 import PermissionShield from '../components/Shield'
 import { logActivity, getLogs, clearLogs } from '../lib/activityLog'
+import AvatarUpload from '../components/AvatarUpload'
 
 // ── Alias so JSX can use <Shield> ─────────────────────────────────────────────
 const Shield = PermissionShield
@@ -602,21 +603,27 @@ function AccountSettings({ adminEmail, onPhotoChange }) {
       {/* Profile photo */}
       <div className="bg-white rounded-xl border border-gray-200 p-6 mb-4">
         <p className="text-sm font-semibold text-gray-700 mb-1">Profile Photo</p>
-        <p className="text-xs text-gray-400 mb-3">Profile photo URL (paste a direct image link)</p>
-        <div className="flex items-center gap-3 mb-3">
-          <div className="w-12 h-12 rounded-full overflow-hidden bg-gray-100 border border-gray-200 flex items-center justify-center text-gray-500 font-bold text-lg flex-shrink-0 select-none">
-            {photoUrl
-              ? <img src={photoUrl} alt="preview" className="w-full h-full object-cover" onError={(e) => { e.currentTarget.style.display = 'none' }} />
-              : <span>{adminEmail ? adminEmail[0].toUpperCase() : '?'}</span>
-            }
-          </div>
-          <input
-            type="url"
-            value={photoUrl}
-            onChange={(e) => { setPhotoUrl(e.target.value); handlePhotoChange(e.target.value) }}
-            placeholder="https://example.com/your-photo.jpg"
-            className={inputCls}
+        <p className="text-xs text-gray-400 mb-3">Drag &amp; drop a photo, click to browse, or paste a URL below</p>
+        <div className="flex items-start gap-5">
+          <AvatarUpload
+            bucket="avatars"
+            path="admin-profiles/"
+            value={photoUrl || null}
+            onChange={handlePhotoChange}
+            label=""
+            size={80}
+            initials={adminEmail ? adminEmail[0].toUpperCase() : '?'}
           />
+          <div className="flex-1 pt-1">
+            <p className="text-xs font-semibold text-gray-500 mb-1">Or paste a direct image URL:</p>
+            <input
+              type="url"
+              value={photoUrl}
+              onChange={(e) => handlePhotoChange(e.target.value)}
+              placeholder="https://example.com/your-photo.jpg"
+              className={inputCls}
+            />
+          </div>
         </div>
       </div>
 
